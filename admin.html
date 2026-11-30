@@ -46,6 +46,12 @@
   #status.err { display:block; background:#fbe6e6; color:#8a2222; }
   #status.busy { display:block; background:#eef3ff; color:#2b3f7a; }
   details summary { cursor:pointer; color:var(--green); font-weight:600; }
+  a.go {
+    display:block; text-align:center; margin:1.5rem 0 1rem; padding:.85rem;
+    border-radius:10px; background:#fff; color:var(--green); border:2px solid var(--green);
+    text-decoration:none; font-weight:700; font-size:1.05rem;
+  }
+  a.go:hover { background:var(--green); color:#fff; }
 </style>
 </head>
 <body>
@@ -146,6 +152,8 @@
   </div>
 
   <div id="status"></div>
+
+  <a class="go" href="index.html" target="_blank" rel="noopener">الذهاب إلى الموقع</a>
 
 </main>
 
