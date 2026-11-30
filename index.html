@@ -10,125 +10,142 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.9.2/proj4.js"></script>
 <style>
   :root {
-    --green: #1f6b44;
-    --green-2: #2e8b57;
-    --bg: #f3f6f4;
-    --fg: #1b2a21;
-    --muted: #5f6f65;
-    --card: #ffffff;
-    --border: #e1e8e3;
+    --blue: #185FA5;
+    --blue-2: #378ADD;
+    --blue-dark: #0C447C;
+    --yellow: #FAC775;
+    --yellow-2: #EF9F27;
+    --green: #3B6D11;
+    --green-2: #639922;
+    --coral: #D85A30;
+    --bg: #F4F7FB;
+    --fg: #1B2430;
+    --muted: #5A6777;
+    --card: #FFFFFF;
+    --border: #DCE3EC;
   }
   * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
   body {
     margin: 0;
     font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
     background: var(--bg);
     color: var(--fg);
-    line-height: 1.8;
+    line-height: 1.75;
     min-height: 100vh;
   }
-  #contours {
+
+  /* ---------- الخلفية: خريطة مسح ---------- */
+  #plan {
     position: fixed; inset: 0; width: 100%; height: 100%;
     z-index: 0; pointer-events: none;
   }
-  header, main, footer { position: relative; z-index: 1; }
 
+  /* ---------- الرأس الثابت ---------- */
   header {
-    background: linear-gradient(135deg, var(--green), var(--green-2));
+    position: sticky; top: 0; z-index: 20;
+    background: var(--blue);
+    border-bottom: 4px solid var(--yellow);
     color: #fff;
-    padding: 1rem;
-    box-shadow: 0 2px 10px rgba(0,0,0,.15);
+    padding: .6rem 1rem .5rem;
   }
-  .brand { display: flex; align-items: center; gap: .8rem; margin-bottom: .6rem; }
+  .brand { display: flex; align-items: center; gap: .7rem; }
   .brand img {
-    width: 56px; height: 56px; border-radius: 14px;
-    object-fit: cover; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.25);
+    width: 48px; height: 48px; border-radius: 12px;
+    object-fit: cover; background: #fff; flex: 0 0 auto;
   }
-  .brand h1 { margin: 0; font-size: 1.3rem; }
-  nav { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .brand h1 { margin: 0; font-size: 1.15rem; line-height: 1.3; }
+  nav {
+    display: flex; gap: .4rem; overflow-x: auto; margin-top: .5rem;
+    scrollbar-width: none;
+  }
+  nav::-webkit-scrollbar { display: none; }
   nav a {
-    color: #fff; text-decoration: none;
-    padding: .4rem .9rem; border-radius: 999px;
-    background: rgba(255,255,255,.14); font-size: .95rem;
-    transition: background .2s;
+    color: #fff; text-decoration: none; white-space: nowrap;
+    padding: .35rem .85rem; border-radius: 999px;
+    background: rgba(255,255,255,.12); font-size: .92rem;
   }
-  nav a:hover, nav a.active { background: rgba(255,255,255,.32); }
+  nav a.active { background: var(--yellow); color: var(--blue-dark); font-weight: 700; }
 
-  main { max-width: 980px; margin: 0 auto; padding: 1.2rem 1rem 2rem; }
-  .page { display: none; animation: fade .3s ease; }
-  .page.active { display: block; }
+  main { position: relative; z-index: 1; max-width: 980px; margin: 0 auto; padding: 1.1rem 1rem 2rem; }
+  .page { display: none; }
+  .page.active { display: block; animation: fade .3s ease; }
   @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
-  .hero {
-    background: rgba(255,255,255,.92);
-    backdrop-filter: blur(4px);
-    border: 1px solid var(--border);
-    border-radius: 18px;
-    padding: 2rem 1.4rem;
-    margin-bottom: 1.2rem;
-    display: flex; align-items: center; gap: 1.4rem; flex-wrap: wrap;
+  h2.title {
+    color: var(--blue-dark); margin: .2rem 0 1rem; font-size: 1.4rem;
+    padding-inline-start: .7rem; border-inline-start: 5px solid var(--yellow);
   }
-  .hero img { width: 150px; height: 150px; border-radius: 28px; object-fit: cover; box-shadow: 0 6px 18px rgba(0,0,0,.18); }
-  .hero-text { flex: 1; min-width: 220px; }
-  .hero h2 { margin: 0 0 .5rem; color: var(--green); font-size: 1.6rem; }
-  .hero p { margin: .3rem 0; color: var(--muted); }
+  h3 { margin: .2rem 0 .4rem; font-size: 1.08rem; color: var(--fg); }
 
-  h2.title { color: var(--green); margin: .2rem 0 1rem; font-size: 1.4rem; }
-  h3 { margin: .2rem 0 .4rem; font-size: 1.1rem; }
+  /* ---------- السلايد ---------- */
+  .slider {
+    position: relative; height: 300px; border-radius: 18px; overflow: hidden;
+    background: var(--blue); margin-bottom: 1.2rem; box-shadow: 0 4px 14px rgba(12,68,124,.18);
+  }
+  .slide {
+    position: absolute; inset: 0; opacity: 0; transition: opacity .8s ease;
+    display: flex; align-items: flex-end;
+  }
+  .slide.on { opacity: 1; }
+  .slide img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .slide .cap {
+    position: relative; width: 100%; padding: 1.1rem 1.2rem 1.4rem;
+    background: rgba(12,68,124,.82); color: #fff;
+  }
+  .slide .cap h2 { margin: 0 0 .3rem; font-size: 1.35rem; color: var(--yellow); }
+  .slide .cap p { margin: 0; font-size: 1rem; }
+  .slide .cap a { color: var(--yellow); }
+  .dots { position: absolute; bottom: 8px; left: 0; right: 0; display: flex; justify-content: center; gap: 6px; z-index: 2; }
+  .dots button {
+    width: 9px; height: 9px; border-radius: 50%; border: none; padding: 0;
+    background: rgba(255,255,255,.55); cursor: pointer;
+  }
+  .dots button.on { background: var(--yellow); }
 
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; }
+  /* ---------- بطاقات ---------- */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; }
   .card {
-    background: rgba(255,255,255,.96);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    overflow: hidden;
-    box-shadow: 0 2px 8px rgba(0,0,0,.05);
-    transition: transform .2s, box-shadow .2s;
-    display: flex; flex-direction: column;
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    overflow: hidden; border-top: 5px solid var(--c, var(--blue));
+    display: flex; flex-direction: column; transition: transform .2s, box-shadow .2s;
   }
-  .card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,.1); }
+  .card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(12,68,124,.12); }
   .card .pad { padding: 1rem 1.1rem 1.2rem; display: flex; flex-direction: column; flex: 1; }
   .card p { margin: .3rem 0 .8rem; color: var(--muted); }
-  .cover {
-    width: 100%; height: 150px; object-fit: cover; display: block;
-    background: linear-gradient(135deg, #cfe7d8, #9fd0b2);
-  }
+  .cover { width: 100%; height: 150px; object-fit: cover; display: block; }
   .cover-icon {
-    height: 150px; display: flex; align-items: center; justify-content: center;
-    font-size: 3.5rem; background: linear-gradient(135deg, #cfe7d8, #9fd0b2);
+    height: 120px; display: flex; align-items: center; justify-content: center;
+    font-size: 2.8rem; background: var(--bg);
   }
+  .btn {
+    display: inline-block; background: var(--blue); color: #fff; border: none;
+    padding: .5rem 1.1rem; border-radius: 8px; text-decoration: none; cursor: pointer;
+    font: inherit; font-size: .95rem; margin-top: auto; align-self: flex-start;
+  }
+  .btn:hover { background: var(--blue-dark); }
+  .btn.yellow { background: var(--yellow); color: var(--blue-dark); font-weight: 700; }
+  .btn.green { background: var(--green-2); }
+  .btn.secondary { background: #6B7787; }
+  .btn.danger { background: #B03A3A; }
   .meta { color: var(--muted); font-size: .85rem; }
   .tag {
-    display: inline-block; background: #e3f1e8; color: var(--green);
-    padding: .15rem .6rem; border-radius: 999px; font-size: .8rem; margin-bottom: .4rem;
-    align-self: flex-start;
+    display: inline-block; background: #E6F1FB; color: var(--blue-dark);
+    padding: .15rem .6rem; border-radius: 999px; font-size: .8rem; margin-bottom: .4rem; align-self: flex-start;
   }
-
-  .btn {
-    display: inline-block; background: var(--green-2); color: #fff;
-    border: none; padding: .5rem 1.1rem; border-radius: 8px;
-    text-decoration: none; cursor: pointer; font: inherit; font-size: .95rem;
-    margin-top: auto; align-self: flex-start;
-  }
-  .btn:hover { background: var(--green); }
-  .btn.secondary { background: #6b7a71; }
-  .btn.danger { background: #b03a3a; }
 
   .box {
-    background: rgba(255,255,255,.96);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 1.2rem;
-    margin-bottom: 1.2rem;
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 1.2rem; margin-bottom: 1.2rem;
   }
   .article-cover { width: 100%; max-height: 280px; object-fit: cover; border-radius: 12px; margin-bottom: .8rem; }
   .article-body p { margin: .5rem 0; }
   .empty { color: var(--muted); font-style: italic; }
 
   .media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: .9rem; }
-  .media-grid img, .media-grid video { width: 100%; height: 180px; object-fit: cover; border-radius: 12px; display: block; background: #000; }
-  .media-grid iframe { width: 100%; height: 180px; border: 0; border-radius: 12px; }
-  .media-item { background: var(--card); border-radius: 14px; overflow: hidden; border: 1px solid var(--border); }
+  .media-grid img, .media-grid video { width: 100%; height: 180px; object-fit: cover; display: block; background: #000; }
+  .media-grid iframe { width: 100%; height: 180px; border: 0; }
+  .media-item { background: var(--card); border-radius: 14px; overflow: hidden; border: 1px solid var(--border); border-top: 5px solid var(--green-2); }
   .media-item .cap { padding: .5rem .7rem; font-size: .9rem; color: var(--muted); }
 
   input, select {
@@ -138,7 +155,7 @@
   label { display: block; font-weight: 600; }
   .row { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
   .result {
-    background: #eef6f1; border-radius: 8px; padding: .7rem; margin-top: .5rem;
+    background: #EAF3DE; border-radius: 8px; padding: .7rem; margin-top: .5rem;
     direction: ltr; font-family: monospace; white-space: pre-wrap;
   }
   #map { height: 420px; border-radius: 12px; border: 1px solid var(--border); }
@@ -146,17 +163,22 @@
   table { width: 100%; border-collapse: collapse; font-size: .9rem; direction: ltr; }
   th, td { border-bottom: 1px solid var(--border); padding: .35rem; text-align: left; }
 
-  footer { text-align: center; color: var(--muted); padding: 1.5rem 1rem; font-size: .9rem; }
+  footer {
+    position: relative; z-index: 1; text-align: center; color: var(--muted);
+    padding: 1.4rem 1rem; font-size: .9rem; border-top: 4px solid var(--yellow); background: var(--card);
+  }
   .hidden { display: none; }
   @media (max-width: 600px) {
     .row { grid-template-columns: 1fr; }
-    .hero { justify-content: center; text-align: center; }
-    .hero img { width: 120px; height: 120px; }
-    .hero h2 { font-size: 1.3rem; }
+    .slider { height: 240px; }
+    .slide .cap h2 { font-size: 1.1rem; }
+    .brand h1 { font-size: 1rem; }
   }
 </style>
 </head>
 <body>
+
+<svg id="plan" aria-hidden="true"></svg>
 
 <header>
   <div class="brand">
@@ -178,42 +200,30 @@
 
   <!-- الرئيسية -->
   <section class="page" id="page-home">
-    <div class="hero">
-      <img src="images/logo.png" alt="Logo">
-      <div class="hero-text">
-        <h2>مرحبا بكم</h2>
-        <p>موقع خاص بمجال الطبوغرافيا والمساحة.</p>
-        <p>تطبيقات مجانية، ومقالات تقنية، وفرص عمل، ومشاريع بالصور والفيديو، وأدوات لتحويل الإحداثيات والعمل على الخريطة.</p>
-      </div>
-    </div>
+    <div class="slider" id="slider"></div>
     <div class="grid" id="homeGrid"></div>
   </section>
 
-  <!-- التطبيقات -->
   <section class="page" id="page-apps">
     <h2 class="title">التطبيقات</h2>
     <div class="grid" id="appsList"></div>
   </section>
 
-  <!-- المقالات -->
   <section class="page" id="page-articles">
     <h2 class="title">المقالات</h2>
     <div id="articlesList"></div>
   </section>
 
-  <!-- فرص العمل -->
   <section class="page" id="page-jobs">
     <h2 class="title">فرص العمل</h2>
     <div class="grid" id="jobsList"></div>
   </section>
 
-  <!-- الميديا -->
   <section class="page" id="page-media">
     <h2 class="title">الميديا: صور وفيديوهات المشاريع</h2>
     <div class="media-grid" id="mediaList"></div>
   </section>
 
-  <!-- الأدوات -->
   <section class="page" id="page-tools">
     <h2 class="title">الأدوات</h2>
 
@@ -246,7 +256,7 @@
 
     <div class="box">
       <h3>الخريطة والنقاط</h3>
-      <p class="meta">انقر على الخريطة باش تزيد نقطة. النقاط كتتخزن فالمتصفح.</p>
+      <p class="meta">برك على الخريطة باش تزيد نقطة. النقاط كتتخزن فالمتصفح.</p>
       <div id="map"></div>
       <div class="toolbar">
         <button class="btn" id="exportBtn">تصدير GeoJSON</button>
@@ -263,12 +273,11 @@
     </div>
   </section>
 
-  <!-- التواصل -->
   <section class="page" id="page-contact">
     <h2 class="title">التواصل</h2>
     <div class="box">
       <p>للتواصل معي عبر البريد الإلكتروني:</p>
-      <p><a class="btn" href="mailto:votre@email.com">أرسل بريدا</a></p>
+      <p><a class="btn yellow" href="mailto:votre@email.com">أرسل بريدا</a></p>
       <p class="meta">بدّل votre@email.com ببريدك.</p>
     </div>
   </section>
@@ -278,50 +287,83 @@
 <footer>© <span id="year"></span> Topographie</footer>
 
 <script>
-// ---------- خلفية طبوغرافية (خطوط كنتورية) ----------
-function drawContours() {
+// ---------- الخلفية: خريطة مسح ----------
+function drawPlan() {
   const NS = "http://www.w3.org/2000/svg";
-  const W = 1200, H = 1200;
-  const svg = document.createElementNS(NS, "svg");
-  svg.id = "contours";
-  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const svg = document.getElementById("plan");
+  svg.setAttribute("viewBox", "0 0 1200 1200");
   svg.setAttribute("preserveAspectRatio", "xMidYMid slice");
-  for (let k = 0; k < 22; k++) {
+  const add = (tag, attrs, parent = svg) => {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    parent.appendChild(e);
+    return e;
+  };
+
+  // شبكة
+  const grid = add("g", { stroke: "#185FA5", "stroke-width": "0.6", opacity: "0.07" });
+  for (let x = 0; x <= 1200; x += 60) add("line", { x1: x, y1: 0, x2: x, y2: 1200 }, grid);
+  for (let y = 0; y <= 1200; y += 60) add("line", { x1: 0, y1: y, x2: 1200, y2: y }, grid);
+
+  // خطوط كنتورية
+  const cont = add("g", { fill: "none" });
+  const centers = [[600, 600, 1], [330, 420, 0.7], [860, 760, 0.8]];
+  for (let k = 0; k < 18; k++) {
     let d = "";
-    const base = 60 + k * 26;
     for (let a = 0; a <= 360; a += 4) {
       const t = a * Math.PI / 180;
-      const r = base
-        + 18 * Math.sin(3 * t + k * 0.3)
-        + 12 * Math.cos(5 * t - k * 0.2)
-        + (k % 2 ? 6 : -6) * Math.sin(7 * t);
-      const x = W / 2 + r * Math.cos(t) * 1.1;
-      const y = H / 2 + r * Math.sin(t);
+      let r = 40 + k * 30;
+      let x = 0, y = 0;
+      centers.forEach(([cx, cy, w], i) => {
+        const rr = r * w + 10 * Math.sin(3 * t + k * 0.4 + i) + 6 * Math.cos(5 * t - k * 0.2);
+        x += (cx + rr * Math.cos(t)) / centers.length;
+        y += (cy + rr * Math.sin(t)) / centers.length;
+      });
       d += (a === 0 ? "M" : "L") + x.toFixed(1) + " " + y.toFixed(1);
     }
-    const p = document.createElementNS(NS, "path");
-    p.setAttribute("d", d + "Z");
-    p.setAttribute("fill", "none");
-    const major = k % 5 === 0;
-    p.setAttribute("stroke", major ? "#2e8b57" : "#7fb394");
-    p.setAttribute("stroke-width", major ? "1.6" : "0.8");
-    p.setAttribute("opacity", major ? "0.22" : "0.16");
-    svg.appendChild(p);
+    const major = k % 4 === 0;
+    add("path", {
+      d: d + "Z",
+      stroke: major ? "#3B6D11" : "#639922",
+      "stroke-width": major ? "1.4" : "0.7",
+      opacity: major ? "0.2" : "0.14"
+    }, cont);
   }
-  document.body.prepend(svg);
+
+  // سهم الشمال
+  const n = add("g", { transform: "translate(1080,110)", opacity: "0.3" });
+  add("polygon", { points: "0,-40 14,20 0,8 -14,20", fill: "#185FA5" }, n);
+  add("polygon", { points: "0,-40 14,20 0,8", fill: "#FAC775" }, n);
+  const nt = add("text", { x: 0, y: 44, "text-anchor": "middle", "font-size": "22", fill: "#185FA5", "font-family": "system-ui" }, n);
+  nt.textContent = "N";
+
+  // مقياس الرسم
+  const s = add("g", { transform: "translate(90,1120)", opacity: "0.3" });
+  add("rect", { x: 0, y: 0, width: 120, height: 6, fill: "#185FA5" }, s);
+  add("rect", { x: 60, y: 0, width: 60, height: 6, fill: "#FAC775" }, s);
+  const st = add("text", { x: 0, y: 28, "font-size": "16", fill: "#185FA5", "font-family": "system-ui" }, s);
+  st.textContent = "0      500 m      1:5000";
+
+  // إحداثيات على الحواف
+  const coordStyle = { "font-size": "13", fill: "#185FA5", opacity: "0.25", "font-family": "monospace" };
+  for (let i = 0; i <= 1200; i += 120) {
+    const a = add("text", { x: i + 2, y: 14, ...coordStyle });
+    a.textContent = "E" + (600000 + i * 50);
+    const b = add("text", { x: 4, y: i + 14, ...coordStyle });
+    b.textContent = "N" + (3700000 - i * 50);
+  }
 }
-drawContours();
+drawPlan();
 
-// ---------- التنقل بين الصفحات ----------
+// ---------- التنقل ----------
 const pages = ["home", "apps", "articles", "jobs", "media", "tools", "contact"];
-
 function showPage() {
   let name = location.hash.replace("#", "") || "home";
   if (!pages.includes(name)) name = "home";
   document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
   document.getElementById("page-" + name).classList.add("active");
   document.querySelectorAll("nav a").forEach(a => a.classList.toggle("active", a.dataset.link === name));
-  window.scrollTo(0, 0);
+  window.scrollTo({ top: 0, behavior: "instant" });
   if (name === "tools" && typeof map !== "undefined") setTimeout(() => map.invalidateSize(), 100);
 }
 window.addEventListener("hashchange", showPage);
@@ -338,25 +380,85 @@ function emptyMsg(box, text) {
   box.appendChild(el("p", "empty", text));
 }
 
-// ---------- تحميل المحتوى من data.json ----------
-const TAB_ICONS = { apps: "📱", articles: "📰", jobs: "💼", media: "🎬", tools: "🧭", contact: "✉️" };
-const TAB_LABELS = { apps: "التطبيقات", articles: "المقالات", jobs: "فرص العمل", media: "الميديا", tools: "الأدوات", contact: "التواصل" };
+// ---------- السلايد ----------
+let slideTimer = null;
+function renderSlider(slides) {
+  const box = document.getElementById("slider");
+  box.innerHTML = "";
+  const list = (slides && slides.length) ? slides : [{
+    title: "مرحبا بكم فـ Topographie",
+    text: "تطبيقات، مقالات، فرص عمل، ومشاريع بالصور والفيديو، وأدوات تساعدك فالعمل الميداني."
+  }];
+
+  const items = list.map(s => {
+    const sl = el("div", "slide");
+    if (s.image) {
+      const img = el("img");
+      img.src = s.image;
+      img.alt = s.title || "";
+      sl.appendChild(img);
+    }
+    const cap = el("div", "cap");
+    cap.appendChild(el("h2", "", s.title || ""));
+    cap.appendChild(el("p", "", s.text || ""));
+    if (s.link) {
+      const a = el("a", "", "اقرا المزيد");
+      a.href = s.link;
+      cap.appendChild(a);
+    }
+    sl.appendChild(cap);
+    box.appendChild(sl);
+    return sl;
+  });
+
+  const dots = el("div", "dots");
+  const dotBtns = list.map((_, i) => {
+    const b = el("button");
+    b.type = "button";
+    b.setAttribute("aria-label", "سلايد " + (i + 1));
+    b.onclick = () => go(i);
+    dots.appendChild(b);
+    return b;
+  });
+  box.appendChild(dots);
+
+  let current = 0;
+  function go(i) {
+    items[current].classList.remove("on");
+    dotBtns[current].classList.remove("on");
+    current = i;
+    items[current].classList.add("on");
+    dotBtns[current].classList.add("on");
+  }
+  go(0);
+
+  clearInterval(slideTimer);
+  if (items.length > 1) {
+    slideTimer = setInterval(() => go((current + 1) % items.length), 5000);
+  }
+}
+
+// ---------- الأقسام ----------
+const SECTION_COLORS = { apps: "#185FA5", articles: "#3B6D11", jobs: "#EF9F27", media: "#639922", tools: "#0C447C", contact: "#D85A30" };
+const SECTION_LABELS = { apps: "التطبيقات", articles: "المقالات", jobs: "فرص العمل", media: "الميديا", tools: "الأدوات", contact: "التواصل" };
+const SECTION_ICONS = { apps: "📱", articles: "📰", jobs: "💼", media: "🎬", tools: "🧭", contact: "✉️" };
 
 function renderHome(covers) {
   const box = document.getElementById("homeGrid");
   box.innerHTML = "";
   ["apps", "articles", "jobs", "media", "tools", "contact"].forEach(key => {
     const card = el("div", "card");
+    card.style.setProperty("--c", SECTION_COLORS[key]);
     if (covers && covers[key]) {
       const img = el("img", "cover");
       img.src = covers[key];
-      img.alt = TAB_LABELS[key];
+      img.alt = SECTION_LABELS[key];
       card.appendChild(img);
     } else {
-      card.appendChild(el("div", "cover-icon", TAB_ICONS[key]));
+      card.appendChild(el("div", "cover-icon", SECTION_ICONS[key]));
     }
     const pad = el("div", "pad");
-    pad.appendChild(el("h3", "", TAB_LABELS[key]));
+    pad.appendChild(el("h3", "", SECTION_LABELS[key]));
     const a = el("a", "btn", "فتح");
     a.href = "#" + key;
     pad.appendChild(a);
@@ -371,6 +473,7 @@ function renderApps(apps) {
   if (!apps || !apps.length) return emptyMsg(box, "ما كايناش تطبيقات دابا.");
   apps.forEach(a => {
     const card = el("div", "card");
+    card.style.setProperty("--c", SECTION_COLORS.apps);
     if (a.image) { const img = el("img", "cover"); img.src = a.image; img.alt = a.name; card.appendChild(img); }
     else card.appendChild(el("div", "cover-icon", "📱"));
     const pad = el("div", "pad");
@@ -392,6 +495,7 @@ function renderArticles(articles) {
   if (!articles || !articles.length) return emptyMsg(box, "ما كايناش مقالات دابا.");
   articles.forEach(a => {
     const card = el("div", "box");
+    card.style.borderInlineStart = "5px solid " + SECTION_COLORS.articles;
     if (a.image) { const img = el("img", "article-cover"); img.src = a.image; img.alt = a.title; card.appendChild(img); }
     card.appendChild(el("p", "meta", a.date || ""));
     card.appendChild(el("h3", "", a.title));
@@ -408,6 +512,7 @@ function renderJobs(jobs) {
   if (!jobs || !jobs.length) return emptyMsg(box, "ما كايناش فرص عمل دابا.");
   jobs.forEach(j => {
     const card = el("div", "card");
+    card.style.setProperty("--c", SECTION_COLORS.jobs);
     if (j.image) { const img = el("img", "cover"); img.src = j.image; img.alt = j.title; card.appendChild(img); }
     const pad = el("div", "pad");
     pad.appendChild(el("span", "tag", j.location || ""));
@@ -415,7 +520,7 @@ function renderJobs(jobs) {
     pad.appendChild(el("p", "meta", j.company || ""));
     pad.appendChild(el("p", "", j.description || ""));
     if (j.contact) {
-      const a = el("a", "btn", "التقديم");
+      const a = el("a", "btn yellow", "التقديم");
       a.href = j.contact;
       a.target = "_blank";
       a.rel = "noopener";
@@ -429,11 +534,7 @@ function renderJobs(jobs) {
 function renderMedia(items) {
   const box = document.getElementById("mediaList");
   box.innerHTML = "";
-  if (!items || !items.length) {
-    box.style.display = "block";
-    return emptyMsg(box, "ما كاينة صور ولا فيديوهات دابا.");
-  }
-  box.style.display = "";
+  if (!items || !items.length) return emptyMsg(box, "ما كاينة صور ولا فيديوهات دابا.");
   items.forEach(m => {
     const wrap = el("div", "media-item");
     if (m.type === "image") {
@@ -460,6 +561,7 @@ function renderMedia(items) {
 fetch("data.json", { cache: "no-store" })
   .then(r => r.json())
   .then(data => {
+    renderSlider(data.slides);
     renderHome(data.covers);
     renderApps(data.apps);
     renderArticles(data.articles);
@@ -467,6 +569,7 @@ fetch("data.json", { cache: "no-store" })
     renderMedia(data.media);
   })
   .catch(() => {
+    renderSlider([]);
     renderHome({});
     renderApps([]); renderArticles([]); renderJobs([]); renderMedia([]);
   });
