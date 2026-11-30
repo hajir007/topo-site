@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Topographie | الطبوغرافيا</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.9.2/proj4.js"></script>
+<style>
+  :root { --bg:#f5f7f4; --fg:#1d2a22; --accent:#2e7d4f; --card:#fff; --border:#d7ded8; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; background:var(--bg); color:var(--fg); line-height:1.7; }
+  header { background:var(--accent); color:#fff; padding:1rem; }
+  header h1 { margin:0; font-size:1.4rem; }
+  nav { display:flex; flex-wrap:wrap; gap:.5rem; margin-top:.5rem; }
+  nav a { color:#fff; text-decoration:none; padding:.3rem .7rem; border-radius:6px; background:rgba(255,255,255,.15); }
+  nav a:hover { background:rgba(255,255,255,.3); }
+  main { max-width:960px; margin:0 auto; padding:1rem; }
+  section { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:1.2rem; margin-bottom:1.2rem; }
+  h2 { margin-top:0; color:var(--accent); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:1rem; }
+  .card { border:1px solid var(--border); border-radius:8px; padding:1rem; }
+  .btn { display:inline-block; background:var(--accent); color:#fff; border:none; padding:.5rem 1rem; border-radius:6px; text-decoration:none; cursor:pointer; font-size:.95rem; }
+  .btn.secondary { background:#555; }
+  input, select, textarea { width:100%; padding:.45rem; margin:.25rem 0 .75rem; border:1px solid var(--border); border-radius:6px; font:inherit; direction:ltr; }
+  label { display:block; font-weight:600; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:.75rem; }
+  .result { background:#eef5ef; border-radius:6px; padding:.7rem; margin-top:.5rem; direction:ltr; font-family:monospace; white-space:pre-wrap; }
+  #map { height:420px; border-radius:8px; border:1px solid var(--border); }
+  .toolbar { display:flex; flex-wrap:wrap; gap:.5rem; margin:.75rem 0; }
+  table { width:100%; border-collapse:collapse; font-size:.9rem; direction:ltr; }
+  th, td { border-bottom:1px solid var(--border); padding:.35rem; text-align:left; }
+  footer { text-align:center; color:#666; padding:1rem; font-size:.9rem; }
+  .hidden { display:none; }
+  @media (max-width:600px) { .row { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Topographie | الطبوغرافيا</h1>
+  <nav>
+    <a href="#accueil">الرئيسية</a>
+    <a href="#applications">التطبيقات</a>
+    <a href="#outils">الأدوات</a>
+    <a href="#contact">التواصل</a>
+  </nav>
+</header>
+
+<main>
+
+  <section id="accueil">
+    <h2>مرحبا</h2>
+    <p>موقع خاص بمجال الطبوغرافيا والمساحة: تطبيقات مجانية، وأدوات لتحويل الإحداثيات والعمل على الخريطة.</p>
+    <p>عدّل هذا النص وعرّف بنفسك ومجال عملك.</p>
+  </section>
+
+  <section id="applications">
+    <h2>التطبيقات</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>تطبيق مثال</h3>
+        <p>وصف مختصر للتطبيق وما يقدمه.</p>
+        <p><a class="btn" href="downloads/app-example.apk" download>تحميل APK</a></p>
+        <p style="font-size:.85rem;color:#666">ضع ملف APK داخل مجلد <code>downloads</code>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="outils">
+    <h2>الأدوات</h2>
+
+    <h3>تحويل الإحداثيات</h3>
+    <div class="row">
+      <div>
+        <label>نظام المصدر</label>
+        <select id="srcCrs"></select>
+      </div>
+      <div>
+        <label>نظام الهدف</label>
+        <select id="dstCrs"></select>
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label id="xLabel">X / Easting / Longitude</label>
+        <input id="inX" type="number" step="any" value="-7.589843">
+      </div>
+      <div>
+        <label id="yLabel">Y / Northing / Latitude</label>
+        <input id="inY" type="number" step="any" value="33.573110">
+      </div>
+    </div>
+    <button class="btn" id="convertBtn">تحويل</button>
+    <div class="result" id="convResult">—</div>
+    <p style="font-size:.85rem;color:#666">الأنظمة المتوفرة حاليا: WGS84 وUTM (المناطق 28 و29 و30 و31). نظام Lambert Maroc يُضاف لاحقا بعد التحقق من معلماته.</p>
+
+    <h3>الخريطة والنقاط</h3>
+    <p>انقر على الخريطة باش تزيد نقطة. النقاط كتتخزن فالمتصفح.</p>
+    <div id="map"></div>
+    <div class="toolbar">
+      <button class="btn" id="exportBtn">تصدير GeoJSON</button>
+      <label class="btn secondary" style="margin:0;cursor:pointer">
+        استيراد GeoJSON
+        <input id="importFile" type="file" accept=".geojson,.json" class="hidden">
+      </label>
+      <button class="btn secondary" id="clearBtn">مسح الكل</button>
+    </div>
+    <table>
+      <thead><tr><th>#</th><th>Name</th><th>Lat</th><th>Lng</th><th></th></tr></thead>
+      <tbody id="pointsBody"></tbody>
+    </table>
+  </section>
+
+  <section id="contact">
+    <h2>التواصل</h2>
+    <p>للتواصل معي عبر البريد:</p>
+    <p><a class="btn" href="mailto:votre@email.com">أرسل بريدا</a></p>
+    <p style="font-size:.85rem;color:#666">بدّل votre@email.com ببريدك.</p>
+  </section>
+
+</main>
+
+<footer>© <span id="year"></span> Topographie</footer>
+
+<script>
+// ---------- Systèmes de coordonnées ----------
+proj4.defs("WGS84", "+proj=longlat +datum=WGS84 +no_defs");
+const CRS = {
+  "WGS84":  { label: "WGS84 (lon, lat)", def: "WGS84", geo: true },
+  "UTM28N": { label: "UTM 28N (EPSG:32628)", def: "+proj=utm +zone=28 +datum=WGS84 +units=m +no_defs" },
+  "UTM29N": { label: "UTM 29N (EPSG:32629)", def: "+proj=utm +zone=29 +datum=WGS84 +units=m +no_defs" },
+  "UTM30N": { label: "UTM 30N (EPSG:32630)", def: "+proj=utm +zone=30 +datum=WGS84 +units=m +no_defs" },
+  "UTM31N": { label: "UTM 31N (EPSG:32631)", def: "+proj=utm +zone=31 +datum=WGS84 +units=m +no_defs" }
+};
+for (const [key, c] of Object.entries(CRS)) {
+  if (key !== "WGS84") proj4.defs(key, c.def);
+}
+
+const srcSel = document.getElementById("srcCrs");
+const dstSel = document.getElementById("dstCrs");
+for (const [key, c] of Object.entries(CRS)) {
+  srcSel.add(new Option(c.label, key));
+  dstSel.add(new Option(c.label, key));
+}
+srcSel.value = "WGS84";
+dstSel.value = "UTM29N";
+
+function updateLabels() {
+  const s = CRS[srcSel.value];
+  document.getElementById("xLabel").textContent = s.geo ? "Longitude" : "Easting (X)";
+  document.getElementById("yLabel").textContent = s.geo ? "Latitude" : "Northing (Y)";
+}
+srcSel.addEventListener("change", updateLabels);
+updateLabels();
+
+document.getElementById("convertBtn").addEventListener("click", () => {
+  const x = parseFloat(document.getElementById("inX").value);
+  const y = parseFloat(document.getElementById("inY").value);
+  const out = document.getElementById("convResult");
+  if (isNaN(x) || isNaN(y)) { out.textContent = "أدخل قيمتين صالحتين"; return; }
+  try {
+    const src = CRS[srcSel.value].def;
+    const dst = CRS[dstSel.value].def;
+    const [a, b] = proj4(src, dst, [x, y]);
+    out.textContent = `X: ${a.toFixed(6)}\nY: ${b.toFixed(6)}`;
+  } catch (e) {
+    out.textContent = "خطأ في التحويل: " + e.message;
+  }
+});
+
+// ---------- Carte et points ----------
+const map = L.map("map").setView([31.8, -7.1], 5);
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  maxZoom: 19,
+  attribution: "© OpenStreetMap"
+}).addTo(map);
+
+let points = JSON.parse(localStorage.getItem("topo-points") || "[]");
+const markers = [];
+
+function save() {
+  localStorage.setItem("topo-points", JSON.stringify(points));
+}
+
+function renderTable() {
+  const body = document.getElementById("pointsBody");
+  body.innerHTML = "";
+  points.forEach((p, i) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${i + 1}</td><td>${p.name}</td><td>${p.lat.toFixed(6)}</td><td>${p.lng.toFixed(6)}</td><td></td>`;
+    const btn = document.createElement("button");
+    btn.className = "btn secondary";
+    btn.textContent = "حذف";
+    btn.onclick = () => removePoint(i);
+    tr.lastElementChild.appendChild(btn);
+    body.appendChild(tr);
+  });
+}
+
+function drawAll() {
+  markers.forEach(m => map.removeLayer(m));
+  markers.length = 0;
+  points.forEach((p, i) => {
+    const m = L.marker([p.lat, p.lng]).addTo(map).bindPopup(p.name);
+    markers.push(m);
+  });
+  renderTable();
+}
+
+function addPoint(lat, lng, name) {
+  points.push({ name: name || `P${points.length + 1}`, lat, lng });
+  save();
+  drawAll();
+}
+
+function removePoint(i) {
+  points.splice(i, 1);
+  save();
+  drawAll();
+}
+
+map.on("click", e => {
+  addPoint(e.latlng.lat, e.latlng.lng);
+});
+
+document.getElementById("exportBtn").addEventListener("click", () => {
+  const geojson = {
+    type: "FeatureCollection",
+    features: points.map(p => ({
+      type: "Feature",
+      properties: { name: p.name },
+      geometry: { type: "Point", coordinates: [p.lng, p.lat] }
+    }))
+  };
+  const blob = new Blob([JSON.stringify(geojson, null, 2)], { type: "application/geo+json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "points.geojson";
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+document.getElementById("importFile").addEventListener("change", e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      const feats = data.type === "FeatureCollection" ? data.features : [data];
+      feats.forEach((f, i) => {
+        if (f.geometry && f.geometry.type === "Point") {
+          const [lng, lat] = f.geometry.coordinates;
+          const name = (f.properties && f.properties.name) || `Imp${i + 1}`;
+          points.push({ name, lat, lng });
+        }
+      });
+      save();
+      drawAll();
+    } catch (err) {
+      alert("ملف GeoJSON غير صالح");
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = "";
+});
+
+document.getElementById("clearBtn").addEventListener("click", () => {
+  if (confirm("واش متأكد من مسح كاع النقاط؟")) {
+    points = [];
+    save();
+    drawAll();
+  }
+});
+
+drawAll();
+document.getElementById("year").textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
