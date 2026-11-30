@@ -301,7 +301,7 @@ function drawPlan() {
   };
 
   // شبكة
-  const grid = add("g", { stroke: "#185FA5", "stroke-width": "0.6", opacity: "0.07" });
+  const grid = add("g", { stroke: "#185FA5", "stroke-width": "0.8", opacity: "0.14" });
   for (let x = 0; x <= 1200; x += 60) add("line", { x1: x, y1: 0, x2: x, y2: 1200 }, grid);
   for (let y = 0; y <= 1200; y += 60) add("line", { x1: 0, y1: y, x2: 1200, y2: y }, grid);
 
@@ -325,8 +325,8 @@ function drawPlan() {
     add("path", {
       d: d + "Z",
       stroke: major ? "#3B6D11" : "#639922",
-      "stroke-width": major ? "1.4" : "0.7",
-      opacity: major ? "0.2" : "0.14"
+      "stroke-width": major ? "1.8" : "1",
+      opacity: major ? "0.45" : "0.3"
     }, cont);
   }
 
