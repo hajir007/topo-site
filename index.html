@@ -29,7 +29,12 @@
   }
   .brand { display: flex; align-items: center; gap: .7rem; }
   .brand img { width: 48px; height: 48px; border-radius: 12px; object-fit: cover; background: #fff; flex: 0 0 auto; }
-  .brand h1 { margin: 0; font-size: 1.15rem; line-height: 1.3; }
+  .brand h1 { margin: 0; font-size: 1.15rem; line-height: 1.3; flex: 1; }
+  .lang {
+    width: auto; margin: 0; padding: .3rem .5rem; border-radius: 8px; border: none;
+    background: rgba(255,255,255,.18); color: #fff; font: inherit; font-size: .85rem; direction: ltr;
+  }
+  .lang option { color: #1B2430; }
   nav { display: flex; gap: .4rem; overflow-x: auto; margin-top: .5rem; scrollbar-width: none; }
   nav::-webkit-scrollbar { display: none; }
   nav a {
@@ -123,12 +128,10 @@
   }
   input.ltr, select.ltr { direction: ltr; text-align: left; }
   .row { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
-  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .6rem; }
   .result { background: #EAF3DE; border-radius: 8px; padding: .7rem; margin-top: .6rem; direction: ltr; font-family: monospace; white-space: pre-wrap; }
   .map { height: 320px; border-radius: 12px; border: 1px solid var(--border); margin-top: .8rem; }
   .map-big { height: 430px; border-radius: 12px; border: 1px solid var(--border); }
   .toolbar { display: flex; flex-wrap: wrap; gap: .5rem; margin: .7rem 0; align-items: center; }
-  .file-btn { cursor: pointer; }
 
   .table-wrap { max-height: 300px; overflow: auto; border: 1px solid var(--border); border-radius: 10px; margin-top: .6rem; }
   table { width: 100%; border-collapse: collapse; font-size: .88rem; direction: ltr; }
@@ -139,16 +142,12 @@
 
   /* لوحة التحريك */
   .calib { border: 2px solid var(--yellow); }
-  .pad {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: .45rem; max-width: 260px; margin: .6rem auto;
-  }
-  .pad button {
-    padding: .7rem 0; border: none; border-radius: 10px; background: var(--blue); color: #fff; font-size: 1.2rem; cursor: pointer;
-  }
+  .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: .45rem; max-width: 260px; margin: .6rem auto; }
+  .pad button { padding: .7rem 0; border: none; border-radius: 10px; background: var(--blue); color: #fff; font-size: 1.2rem; cursor: pointer; }
   .pad button:hover { background: var(--blue-dark); }
   .pad .mid { background: var(--yellow); color: var(--blue-dark); font-weight: 700; font-size: .9rem; }
   .pad .blank { background: transparent; }
-  .rot { display: flex; gap: .5rem; justify-content: center; margin-top: .4rem; }
+  .rot { display: flex; gap: .5rem; justify-content: center; flex-wrap: wrap; margin-top: .4rem; }
   .status { margin-top: .6rem; padding: .6rem .8rem; border-radius: 10px; background: #EEF3FF; color: #2B3F7A; font-size: .9rem; }
   .status.err { background: #FBE6E6; color: #8A2222; }
   .status.ok { background: #E4F4EA; color: #1B5E3A; }
@@ -159,7 +158,7 @@
   }
 
   @media (max-width: 600px) {
-    .row, .row3 { grid-template-columns: 1fr; }
+    .row { grid-template-columns: 1fr; }
     .slider { height: 240px; }
     .slide .cap h2 { font-size: 1.1rem; }
     .brand h1 { font-size: 1rem; }
@@ -175,15 +174,21 @@
   <div class="brand">
     <img src="images/logo.png" alt="Logo">
     <h1>Topographie | الطبوغرافيا</h1>
+    <select id="langSel" class="lang" aria-label="Language">
+      <option value="ar">العربية</option>
+      <option value="ary">الدارجة المغربية</option>
+      <option value="fr">Français</option>
+      <option value="en">English</option>
+    </select>
   </div>
   <nav>
-    <a href="#home" data-link="home">الرئيسية</a>
-    <a href="#apps" data-link="apps">التطبيقات</a>
-    <a href="#articles" data-link="articles">المقالات</a>
-    <a href="#jobs" data-link="jobs">فرص العمل</a>
-    <a href="#media" data-link="media">الميديا</a>
-    <a href="#tools" data-link="tools">الأدوات</a>
-    <a href="#contact" data-link="contact">التواصل</a>
+    <a href="#home" data-link="home" data-i18n="nav_home">الرئيسية</a>
+    <a href="#apps" data-link="apps" data-i18n="nav_apps">التطبيقات</a>
+    <a href="#articles" data-link="articles" data-i18n="nav_articles">المقالات</a>
+    <a href="#jobs" data-link="jobs" data-i18n="nav_jobs">فرص العمل</a>
+    <a href="#media" data-link="media" data-i18n="nav_media">الوسائط</a>
+    <a href="#tools" data-link="tools" data-i18n="nav_tools">الأدوات</a>
+    <a href="#contact" data-link="contact" data-i18n="nav_contact">التواصل</a>
   </nav>
 </header>
 
@@ -196,42 +201,42 @@
   </section>
 
   <section class="page" id="page-apps">
-    <h2 class="title">التطبيقات</h2>
+    <h2 class="title" data-i18n="apps_title">التطبيقات</h2>
     <div class="grid" id="appsList"></div>
   </section>
 
   <section class="page" id="page-articles">
-    <h2 class="title">المقالات</h2>
+    <h2 class="title" data-i18n="articles_title">المقالات</h2>
     <div id="articlesList"></div>
   </section>
 
   <section class="page" id="page-jobs">
-    <h2 class="title">فرص العمل</h2>
+    <h2 class="title" data-i18n="jobs_title">فرص العمل</h2>
     <div class="grid" id="jobsList"></div>
   </section>
 
   <section class="page" id="page-media">
-    <h2 class="title">الميديا: صور وفيديوهات المشاريع</h2>
+    <h2 class="title" data-i18n="media_title">الوسائط: صور وفيديوهات المشاريع</h2>
     <div class="media-grid" id="mediaList"></div>
   </section>
 
   <!-- الأدوات: قائمة -->
   <section class="page" id="page-tools">
     <div id="tools-list">
-      <h2 class="title">الأدوات</h2>
+      <h2 class="title" data-i18n="tools_title">الأدوات</h2>
       <a class="tool-row" href="#tools/convert" style="--c:#185FA5">
         <div class="ico">🔁</div>
         <div class="txt">
-          <h3>تحويل الإحداثيات</h3>
-          <p>من E و N لـ X و Y، ومن GPS لـ Lambert، وبالعكس.</p>
+          <h3 data-i18n="tool1_title">تحويل الإحداثيات</h3>
+          <p data-i18n="tool1_desc">تحويل بين E وN وX وY، ومن GPS إلى Lambert، والعكس.</p>
         </div>
         <div class="arrow">‹</div>
       </a>
       <a class="tool-row" href="#tools/points" style="--c:#EF9F27">
         <div class="ico">📍</div>
         <div class="txt">
-          <h3>نقط المسح والتطابق</h3>
-          <p>حمّل ملف النقط، وحركها ودورها فوق الخريطة باش تطابق المباني.</p>
+          <h3 data-i18n="tool2_title">نقاط المسح والمطابقة</h3>
+          <p data-i18n="tool2_desc">حمّل ملف النقاط وحرّكها ودوّرها على الخريطة لمطابقتها مع المباني.</p>
         </div>
         <div class="arrow">‹</div>
       </a>
@@ -239,16 +244,16 @@
 
     <!-- تحويل الإحداثيات -->
     <div id="tools-convert" class="hidden">
-      <a class="back" href="#tools">› الأدوات</a>
-      <h2 class="title">تحويل الإحداثيات</h2>
+      <a class="back" href="#tools" data-i18n="back_tools">الأدوات</a>
+      <h2 class="title" data-i18n="conv_title">تحويل الإحداثيات</h2>
       <div class="box">
         <div class="row">
           <div>
-            <label>من</label>
+            <label data-i18n="conv_from">من</label>
             <select id="cFrom"></select>
           </div>
           <div>
-            <label>إلى</label>
+            <label data-i18n="conv_to">إلى</label>
             <select id="cTo"></select>
           </div>
         </div>
@@ -263,84 +268,84 @@
           </div>
         </div>
         <div class="toolbar">
-          <button class="btn" id="cRun">حوّل</button>
-          <button class="btn secondary" id="cShow">شوف فالخريطة</button>
+          <button class="btn" id="cRun" data-i18n="conv_convert">حوّل</button>
+          <button class="btn secondary" id="cShow" data-i18n="conv_show">شوف فالخريطة</button>
         </div>
         <div class="result" id="cResult">—</div>
         <div class="map" id="cMap"></div>
-        <p class="meta">Google Maps كيعطي GPS (lat, lon). اختار WGS84 فـ "من" إلا كانت عندك هاديك.</p>
+        <p class="meta" data-i18n="conv_note">Google Maps يعطي إحداثيات GPS (lat, lon). اختر WGS84 في خانة «من» إذا كانت لديك.</p>
       </div>
     </div>
 
-    <!-- نقط المسح -->
+    <!-- نقاط المسح -->
     <div id="tools-points" class="hidden">
-      <a class="back" href="#tools">› الأدوات</a>
-      <h2 class="title">نقط المسح والتطابق</h2>
+      <a class="back" href="#tools" data-i18n="back_tools">الأدوات</a>
+      <h2 class="title" data-i18n="pts_title">نقاط المسح والمطابقة</h2>
 
       <div class="box">
-        <h3>1. تحميل الملف</h3>
+        <h3 data-i18n="pts_step_load">1. تحميل الملف</h3>
         <div class="row">
           <div>
-            <label>الفاصل</label>
+            <label data-i18n="pts_sep">الفاصل</label>
             <select id="pSep">
-              <option value="comma">virgule ( , )</option>
-              <option value="ws">espace (مسافة)</option>
-              <option value="tab">tabulation (Tab)</option>
-              <option value="semi">point-virgule ( ; )</option>
+              <option value="comma" data-i18n="sep_comma">virgule ( , )</option>
+              <option value="ws" data-i18n="sep_ws">espace (مسافة)</option>
+              <option value="tab" data-i18n="sep_tab">tabulation (Tab)</option>
+              <option value="semi" data-i18n="sep_semi">point-virgule ( ; )</option>
             </select>
           </div>
           <div>
-            <label>النظام</label>
+            <label data-i18n="pts_sys">النظام</label>
             <select id="pSys"></select>
           </div>
         </div>
         <div class="row">
           <div>
-            <label>أول قيمة فالملف هي</label>
+            <label data-i18n="pts_first">أول قيمة في الملف هي</label>
             <select id="pAxis">
               <option value="E">E (Est)</option>
               <option value="N">N (Nord)</option>
             </select>
           </div>
           <div>
-            <label>ملف النقط</label>
+            <label data-i18n="pts_file">ملف النقاط</label>
             <input id="pFile" type="file" accept=".txt,.csv,.xyz,.pts">
           </div>
         </div>
-        <p class="meta">الفورمات: اسم النقطة، ثم القيمة الأولى، ثم الثانية، ثم الارتفاع (اختياري). Lambert Maroc zone 1 هو الافتراضي.</p>
+        <p class="meta" data-i18n="pts_format">الصيغة: اسم النقطة، ثم القيمة الأولى، ثم الثانية، ثم الارتفاع (اختياري). الافتراضي Lambert Maroc زون 1.</p>
         <div id="pInfo" class="status hidden"></div>
       </div>
 
       <div class="box">
-        <h3>2. الخريطة</h3>
+        <h3 data-i18n="pts_step_map">2. الخريطة</h3>
         <div class="toolbar">
-          <button class="btn yellow" id="pCalibBtn" disabled>Calibrer</button>
-          <button class="btn secondary small" id="pFit" disabled>وسّع على النقط</button>
+          <button class="btn yellow" id="pCalibBtn" disabled data-i18n="pts_calibrate">Calibrer</button>
+          <button class="btn secondary small" id="pFit" disabled data-i18n="pts_fit">وسّع على النقاط</button>
         </div>
         <div class="map map-big" id="pMap"></div>
       </div>
 
       <div class="box calib hidden" id="calibPanel">
-        <h3>Calibrer</h3>
+        <h3 data-i18n="pts_calibrate">Calibrer</h3>
         <p class="meta" id="calibInfo"></p>
         <div class="toolbar">
-          <button class="btn small" id="selAll">تحديد الكل</button>
-          <button class="btn secondary small" id="selNone">إلغاء التحديد</button>
-          <button class="btn secondary small" id="undoBtn">تراجع</button>
-          <button class="btn danger small" id="resetBtn">رجوع للأصل</button>
+          <button class="btn small" id="selAll" data-i18n="calib_select_all">حدد الكل</button>
+          <button class="btn secondary small" id="selNone" data-i18n="calib_select_none">إلغاء التحديد</button>
+          <button class="btn secondary small" id="undoBtn" data-i18n="calib_undo">تراجع</button>
+          <button class="btn danger small" id="resetBtn" data-i18n="calib_reset">رجوع للأصل</button>
         </div>
 
         <div class="row">
           <div>
-            <label>خطوة الإزاحة (متر)</label>
+            <label data-i18n="calib_step_move">خطوة الإزاحة (متر)</label>
             <select id="stepM">
-              <option value="1">1 م</option>
-              <option value="0.1" selected>0.1 م</option>
-              <option value="0.01">0.01 م</option>
+              <option value="1">1 m</option>
+              <option value="0.1" selected>0.1 m</option>
+              <option value="0.01">0.01 m</option>
             </select>
           </div>
           <div>
-            <label>خطوة الدوران (درجة)</label>
+            <label data-i18n="calib_step_rot">خطوة الدوران (درجة)</label>
             <select id="stepDeg">
               <option value="0.1">0.1°</option>
               <option value="1" selected>1°</option>
@@ -351,56 +356,61 @@
 
         <div class="pad">
           <div class="blank"></div>
-          <button id="mvUp" title="فوق">⬆️</button>
+          <button id="mvUp" data-i18n-title="calib_up" title="فوق">⬆️</button>
           <div class="blank"></div>
-          <button id="mvLeft" title="يسار">⬅️</button>
-          <button class="mid" disabled>النقط</button>
-          <button id="mvRight" title="يمين">➡️</button>
+          <button id="mvLeft" data-i18n-title="calib_left" title="يسار">⬅️</button>
+          <button class="mid" disabled data-i18n="calib_center">النقاط</button>
+          <button id="mvRight" data-i18n-title="calib_right" title="يمين">➡️</button>
           <div class="blank"></div>
-          <button id="mvDown" title="تحت">⬇️</button>
+          <button id="mvDown" data-i18n-title="calib_down" title="تحت">⬇️</button>
           <div class="blank"></div>
         </div>
         <div class="rot">
-          <button class="btn small" id="rotCcw">↺ دوران عكس عقارب الساعة</button>
-          <button class="btn small" id="rotCw">↻ دوران مع عقارب الساعة</button>
+          <button class="btn small" id="rotCcw" data-i18n="calib_ccw">↺ دوران عكس عقارب الساعة</button>
+          <button class="btn small" id="rotCw" data-i18n="calib_cw">↻ دوران مع عقارب الساعة</button>
         </div>
 
         <div class="table-wrap">
           <table>
-            <thead><tr><th>✓</th><th>ثابتة</th><th>Name</th><th>E</th><th>N</th></tr></thead>
+            <thead><tr>
+              <th data-i18n="col_check">✓</th>
+              <th data-i18n="col_pivot">ثابتة</th>
+              <th data-i18n="col_name">الاسم</th>
+              <th>E</th><th>N</th>
+            </tr></thead>
             <tbody id="pTable"></tbody>
           </table>
         </div>
       </div>
 
       <div class="box hidden" id="exportBox">
-        <h3>3. التصدير</h3>
+        <h3 data-i18n="export_title">3. التصدير</h3>
         <div class="row">
           <div>
-            <label>فاصل CSV</label>
+            <label data-i18n="export_sep">فاصل CSV</label>
             <select id="expSep">
-              <option value="comma">virgule ( , )</option>
-              <option value="semi">point-virgule ( ; )</option>
-              <option value="tab">tabulation (Tab)</option>
-              <option value="ws">espace</option>
+              <option value="comma" data-i18n="sep_comma">virgule ( , )</option>
+              <option value="semi" data-i18n="sep_semi">point-virgule ( ; )</option>
+              <option value="tab" data-i18n="sep_tab">tabulation (Tab)</option>
+              <option value="ws" data-i18n="sep_ws">espace</option>
             </select>
           </div>
           <div></div>
         </div>
         <div class="toolbar">
-          <button class="btn" id="expCsv">تصدير CSV (E, N بعد التطابق)</button>
-          <button class="btn green" id="expGeo">تصدير GeoJSON (GPS)</button>
+          <button class="btn" id="expCsv" data-i18n="export_csv">تصدير CSV (E وN بعد التطابق)</button>
+          <button class="btn green" id="expGeo" data-i18n="export_geo">تصدير GeoJSON (GPS)</button>
         </div>
       </div>
     </div>
   </section>
 
   <section class="page" id="page-contact">
-    <h2 class="title">التواصل</h2>
+    <h2 class="title" data-i18n="contact_title">التواصل</h2>
     <div class="box">
-      <p>للتواصل معي عبر البريد الإلكتروني:</p>
-      <p><a class="btn yellow" href="mailto:votre@email.com">أرسل بريدا</a></p>
-      <p class="meta">بدّل votre@email.com ببريدك.</p>
+      <p data-i18n="contact_intro">للتواصل معيا بالإيميل:</p>
+      <p><a class="btn yellow" href="mailto:votre@email.com" data-i18n="contact_send">صيفط إيميل</a></p>
+      <p class="meta" data-i18n="contact_note">بدّل votre@email.com بالإيميل ديالك.</p>
     </div>
   </section>
 
@@ -409,6 +419,215 @@
 <footer>© <span id="year"></span> Topographie</footer>
 
 <script>
+// =====================================================
+// الترجمات: العربية الفصحى، الدارجة المغربية، Français، English
+// =====================================================
+const I18N = {
+  ar: {
+    nav_home: "الرئيسية", nav_apps: "التطبيقات", nav_articles: "المقالات", nav_jobs: "فرص العمل",
+    nav_media: "الوسائط", nav_tools: "الأدوات", nav_contact: "التواصل",
+    apps_title: "التطبيقات", articles_title: "المقالات", jobs_title: "فرص العمل",
+    media_title: "الوسائط: صور وفيديوهات المشاريع", tools_title: "الأدوات", contact_title: "التواصل",
+    slide_title: "مرحبًا بكم في Topographie",
+    slide_text: "تطبيقات ومقالات وفرص عمل ومشاريع بالصور والفيديو، وأدوات تساعد في العمل الميداني.",
+    read_more: "اقرأ المزيد", open: "فتح", download: "تحميل", apply: "التقديم",
+    no_apps: "لا توجد تطبيقات حاليًا.", no_articles: "لا توجد مقالات حاليًا.",
+    no_jobs: "لا توجد فرص عمل حاليًا.", no_media: "لا توجد صور أو فيديوهات حاليًا.",
+    tag_apk: "APK", tag_link: "رابط",
+    section_apps: "التطبيقات", section_articles: "المقالات", section_jobs: "فرص العمل",
+    section_media: "الوسائط", section_tools: "الأدوات", section_contact: "التواصل",
+    tool1_title: "تحويل الإحداثيات", tool1_desc: "تحويل بين E وN وX وY، ومن GPS إلى Lambert، والعكس.",
+    tool2_title: "نقاط المسح والمطابقة", tool2_desc: "حمّل ملف النقاط وحرّكها ودوّرها على الخريطة لمطابقتها مع المباني.",
+    back_tools: "الأدوات",
+    conv_title: "تحويل الإحداثيات", conv_from: "من", conv_to: "إلى", conv_convert: "حوّل",
+    conv_show: "عرض على الخريطة",
+    conv_note: "يعطي Google Maps إحداثيات GPS (lat, lon). اختر WGS84 في خانة «من» إذا كانت لديك.",
+    invalid_input: "أدخل قيمتين صالحتين", error_prefix: "خطأ في التحويل: ",
+    alert_invalid: "أدخل قيمتين صالحتين أولًا",
+    pts_title: "نقاط المسح والمطابقة", pts_step_load: "1. تحميل الملف", pts_sep: "الفاصل",
+    pts_sys: "النظام", pts_first: "أول قيمة في الملف هي", pts_file: "ملف النقاط",
+    pts_format: "الصيغة: اسم النقطة، ثم القيمة الأولى، ثم الثانية، ثم الارتفاع (اختياري). الافتراضي Lambert Maroc زون 1.",
+    pinfo_none: "لم أجد أي نقطة صالحة. تأكد من الفاصل المختار.",
+    pinfo_loaded: "تم تحميل {n} نقطة", pinfo_skipped: " (تم تجاهل {n} سطر غير صالح)",
+    pts_step_map: "2. الخريطة", pts_calibrate: "معايرة (Calibrer)", pts_fit: "توسيع على النقاط",
+    calib_select_all: "تحديد الكل", calib_select_none: "إلغاء التحديد", calib_undo: "تراجع",
+    calib_reset: "استعادة الأصل", calib_step_move: "خطوة الإزاحة (متر)", calib_step_rot: "خطوة الدوران (درجة)",
+    calib_up: "فوق", calib_down: "تحت", calib_left: "يسار", calib_right: "يمين", calib_center: "النقاط",
+    calib_ccw: "↺ دوران عكس عقارب الساعة", calib_cw: "↻ دوران مع عقارب الساعة",
+    col_check: "✓", col_pivot: "ثابتة", col_name: "الاسم",
+    calib_info: "المحددة: {s} نقطة | النقطة الثابتة: {p}",
+    alert_select: "حدد نقاطًا أولًا", alert_pivot: "اختر نقطة ثابتة من الجدول أولًا",
+    alert_undo: "لا يوجد ما يمكن التراجع عنه", confirm_reset: "هل تريد إرجاع جميع النقاط إلى أصلها؟",
+    export_title: "3. التصدير", export_sep: "فاصل CSV", export_csv: "تصدير CSV (E وN بعد المطابقة)",
+    export_geo: "تصدير GeoJSON (GPS)",
+    sep_comma: "فاصلة ( , )", sep_ws: "مسافة", sep_tab: "Tab", sep_semi: "فاصلة منقوطة ( ; )",
+    map_sat: "صور جوية", map_street: "خريطة عادية",
+    contact_intro: "للتواصل معي عبر البريد الإلكتروني:", contact_send: "أرسل بريدًا",
+    contact_note: "استبدل votre@email.com ببريدك الإلكتروني."
+  },
+
+  ary: {
+    nav_home: "الرئيسية", nav_apps: "التطبيقات", nav_articles: "المقالات", nav_jobs: "فرص العمل",
+    nav_media: "الميديا", nav_tools: "الأدوات", nav_contact: "التواصل",
+    apps_title: "التطبيقات", articles_title: "المقالات", jobs_title: "فرص العمل",
+    media_title: "الميديا: صور وفيديوهات المشاريع", tools_title: "الأدوات", contact_title: "التواصل",
+    slide_title: "مرحبا بيكم فـ Topographie",
+    slide_text: "تطبيقات، مقالات، فرص عمل، ومشاريع بالصور والفيديو، وأدوات تفيدك فالخدمة الميدانية.",
+    read_more: "اقرا أكثر", open: "حل", download: "تحميل", apply: "تقدم",
+    no_apps: "ما كاينش تطبيقات دابا.", no_articles: "ما كاينش مقالات دابا.",
+    no_jobs: "ما كاينش فرص عمل دابا.", no_media: "ما كاينة صور ولا فيديوهات دابا.",
+    tag_apk: "APK", tag_link: "رابط",
+    section_apps: "التطبيقات", section_articles: "المقالات", section_jobs: "فرص العمل",
+    section_media: "الميديا", section_tools: "الأدوات", section_contact: "التواصل",
+    tool1_title: "تحويل الإحداثيات", tool1_desc: "من E وN لـ X وY، ومن GPS لـ Lambert، وبالعكس.",
+    tool2_title: "نقط المسح والتطابق", tool2_desc: "حمّل ملف النقط، وحركها ودورها على الخريطة باش تطابق المباني.",
+    back_tools: "الأدوات",
+    conv_title: "تحويل الإحداثيات", conv_from: "من", conv_to: "لـ", conv_convert: "حوّل",
+    conv_show: "شوف فالخريطة",
+    conv_note: "Google Maps كيعطي GPS (lat, lon). اختار WGS84 فـ «من» إلا كانت عندك هاديك.",
+    invalid_input: "دخل قيمتين صالحين", error_prefix: "خطأ فالتحويل: ",
+    alert_invalid: "دخل قيمتين صالحين أولا",
+    pts_title: "نقط المسح والتطابق", pts_step_load: "1. تحميل الملف", pts_sep: "الفاصل",
+    pts_sys: "النظام", pts_first: "أول قيمة فالملف هي", pts_file: "ملف النقط",
+    pts_format: "الصيغة: اسم النقطة، ثم القيمة الأولى، ثم الثانية، ثم الارتفاع (اختياري). الافتراضي Lambert Maroc زون 1.",
+    pinfo_none: "ما لقيت حتى نقطة صالحة. تأكد من الفاصل.",
+    pinfo_loaded: "تحمّلو {n} نقطة", pinfo_skipped: " (تجاهلنا {n} سطر غالط)",
+    pts_step_map: "2. الخريطة", pts_calibrate: "معايرة (Calibrer)", pts_fit: "وسّع على النقط",
+    calib_select_all: "حدد الكل", calib_select_none: "إلغاء التحديد", calib_undo: "تراجع",
+    calib_reset: "رجوع للأصل", calib_step_move: "خطوة الإزاحة (متر)", calib_step_rot: "خطوة الدوران (درجة)",
+    calib_up: "فوق", calib_down: "تحت", calib_left: "يسار", calib_right: "يمين", calib_center: "النقط",
+    calib_ccw: "↺ دوران عكس عقارب الساعة", calib_cw: "↻ دوران مع عقارب الساعة",
+    col_check: "✓", col_pivot: "ثابتة", col_name: "الاسم",
+    calib_info: "المحددة: {s} نقطة | النقطة الثابتة: {p}",
+    alert_select: "حدد نقط أولا", alert_pivot: "اختار نقطة ثابتة من الجدول أولا",
+    alert_undo: "ما كاينش شي تراجع", confirm_reset: "واش ترجع كاع النقط للأصل؟",
+    export_title: "3. التصدير", export_sep: "فاصل CSV", export_csv: "تصدير CSV (E وN بعد التطابق)",
+    export_geo: "تصدير GeoJSON (GPS)",
+    sep_comma: "فاصلة ( , )", sep_ws: "مسافة", sep_tab: "Tab", sep_semi: "فاصلة منقوطة ( ; )",
+    map_sat: "صور جوية", map_street: "خريطة عادية",
+    contact_intro: "للتواصل معيا بالإيميل:", contact_send: "صيفط إيميل",
+    contact_note: "بدّل votre@email.com بالإيميل ديالك."
+  },
+
+  fr: {
+    nav_home: "Accueil", nav_apps: "Applications", nav_articles: "Articles", nav_jobs: "Emplois",
+    nav_media: "Médias", nav_tools: "Outils", nav_contact: "Contact",
+    apps_title: "Applications", articles_title: "Articles", jobs_title: "Emplois",
+    media_title: "Médias : photos et vidéos des projets", tools_title: "Outils", contact_title: "Contact",
+    slide_title: "Bienvenue sur Topographie",
+    slide_text: "Applications, articles, offres d'emploi, projets en photos et vidéos, et outils pour le terrain.",
+    read_more: "En savoir plus", open: "Ouvrir", download: "Télécharger", apply: "Postuler",
+    no_apps: "Aucune application pour le moment.", no_articles: "Aucun article pour le moment.",
+    no_jobs: "Aucune offre pour le moment.", no_media: "Aucune photo ni vidéo pour le moment.",
+    tag_apk: "APK", tag_link: "Lien",
+    section_apps: "Applications", section_articles: "Articles", section_jobs: "Emplois",
+    section_media: "Médias", section_tools: "Outils", section_contact: "Contact",
+    tool1_title: "Conversion de coordonnées", tool1_desc: "Conversion entre E/N et X/Y, du GPS vers Lambert, et inversement.",
+    tool2_title: "Points de levé et calage", tool2_desc: "Importez le fichier de points, déplacez-les et tournez-les sur la carte pour les caler sur les bâtiments.",
+    back_tools: "Outils",
+    conv_title: "Conversion de coordonnées", conv_from: "De", conv_to: "Vers", conv_convert: "Convertir",
+    conv_show: "Afficher sur la carte",
+    conv_note: "Google Maps donne des coordonnées GPS (lat, lon). Choisissez WGS84 dans « De » si vous les avez.",
+    invalid_input: "Saisissez deux valeurs valides", error_prefix: "Erreur de conversion : ",
+    alert_invalid: "Saisissez d'abord deux valeurs valides",
+    pts_title: "Points de levé et calage", pts_step_load: "1. Importer le fichier", pts_sep: "Séparateur",
+    pts_sys: "Système", pts_first: "La première valeur du fichier est", pts_file: "Fichier de points",
+    pts_format: "Format : nom, puis première valeur, puis deuxième, puis altitude (facultatif). Par défaut : Lambert Maroc zone 1.",
+    pinfo_none: "Aucun point valide trouvé. Vérifiez le séparateur choisi.",
+    pinfo_loaded: "{n} points importés", pinfo_skipped: " ({n} lignes invalides ignorées)",
+    pts_step_map: "2. Carte", pts_calibrate: "Calibrer", pts_fit: "Ajuster aux points",
+    calib_select_all: "Tout sélectionner", calib_select_none: "Désélectionner", calib_undo: "Annuler",
+    calib_reset: "Revenir à l'original", calib_step_move: "Pas de déplacement (m)", calib_step_rot: "Pas de rotation (°)",
+    calib_up: "Haut", calib_down: "Bas", calib_left: "Gauche", calib_right: "Droite", calib_center: "Points",
+    calib_ccw: "↺ Rotation antihoraire", calib_cw: "↻ Rotation horaire",
+    col_check: "✓", col_pivot: "Fixe", col_name: "Nom",
+    calib_info: "Sélection : {s} point(s) | Point fixe : {p}",
+    alert_select: "Sélectionnez d'abord des points", alert_pivot: "Choisissez d'abord un point fixe dans le tableau",
+    alert_undo: "Rien à annuler", confirm_reset: "Revenir à l'état initial de tous les points ?",
+    export_title: "3. Exporter", export_sep: "Séparateur CSV", export_csv: "Exporter CSV (E, N après calage)",
+    export_geo: "Exporter GeoJSON (GPS)",
+    sep_comma: "virgule ( , )", sep_ws: "espace", sep_tab: "tabulation", sep_semi: "point-virgule ( ; )",
+    map_sat: "Photos aériennes", map_street: "Carte standard",
+    contact_intro: "Pour me contacter par e-mail :", contact_send: "Envoyer un e-mail",
+    contact_note: "Remplacez votre@email.com par votre adresse."
+  },
+
+  en: {
+    nav_home: "Home", nav_apps: "Apps", nav_articles: "Articles", nav_jobs: "Jobs",
+    nav_media: "Media", nav_tools: "Tools", nav_contact: "Contact",
+    apps_title: "Apps", articles_title: "Articles", jobs_title: "Jobs",
+    media_title: "Media: project photos and videos", tools_title: "Tools", contact_title: "Contact",
+    slide_title: "Welcome to Topographie",
+    slide_text: "Free apps, articles, job offers, project photos and videos, and tools for field work.",
+    read_more: "Read more", open: "Open", download: "Download", apply: "Apply",
+    no_apps: "No apps yet.", no_articles: "No articles yet.", no_jobs: "No job offers yet.",
+    no_media: "No photos or videos yet.",
+    tag_apk: "APK", tag_link: "Link",
+    section_apps: "Apps", section_articles: "Articles", section_jobs: "Jobs",
+    section_media: "Media", section_tools: "Tools", section_contact: "Contact",
+    tool1_title: "Coordinate conversion", tool1_desc: "Convert between E/N and X/Y, from GPS to Lambert, and back.",
+    tool2_title: "Survey points and calibration", tool2_desc: "Import your points file, then move and rotate them on the map to match the buildings.",
+    back_tools: "Tools",
+    conv_title: "Coordinate conversion", conv_from: "From", conv_to: "To", conv_convert: "Convert",
+    conv_show: "Show on map",
+    conv_note: "Google Maps gives GPS coordinates (lat, lon). Choose WGS84 in \"From\" if you have those.",
+    invalid_input: "Enter two valid values", error_prefix: "Conversion error: ",
+    alert_invalid: "Enter two valid values first",
+    pts_title: "Survey points and calibration", pts_step_load: "1. Import the file", pts_sep: "Separator",
+    pts_sys: "System", pts_first: "The first value in the file is", pts_file: "Points file",
+    pts_format: "Format: name, then first value, then second, then elevation (optional). Default: Lambert Maroc zone 1.",
+    pinfo_none: "No valid point found. Check the selected separator.",
+    pinfo_loaded: "{n} points imported", pinfo_skipped: " ({n} invalid lines skipped)",
+    pts_step_map: "2. Map", pts_calibrate: "Calibrate", pts_fit: "Fit to points",
+    calib_select_all: "Select all", calib_select_none: "Clear selection", calib_undo: "Undo",
+    calib_reset: "Reset to original", calib_step_move: "Move step (m)", calib_step_rot: "Rotation step (°)",
+    calib_up: "Up", calib_down: "Down", calib_left: "Left", calib_right: "Right", calib_center: "Points",
+    calib_ccw: "↺ Rotate counter-clockwise", calib_cw: "↻ Rotate clockwise",
+    col_check: "✓", col_pivot: "Fixed", col_name: "Name",
+    calib_info: "Selected: {s} point(s) | Fixed point: {p}",
+    alert_select: "Select points first", alert_pivot: "Choose a fixed point in the table first",
+    alert_undo: "Nothing to undo", confirm_reset: "Reset all points to their original position?",
+    export_title: "3. Export", export_sep: "CSV separator", export_csv: "Export CSV (E, N after calibration)",
+    export_geo: "Export GeoJSON (GPS)",
+    sep_comma: "comma ( , )", sep_ws: "space", sep_tab: "tab", sep_semi: "semicolon ( ; )",
+    map_sat: "Satellite", map_street: "Street map",
+    contact_intro: "To contact me by e-mail:", contact_send: "Send an e-mail",
+    contact_note: "Replace votre@email.com with your address."
+  }
+};
+
+let lang = localStorage.getItem("topo-lang") || "ar";
+if (!I18N[lang]) lang = "ar";
+
+function t(key) {
+  return (I18N[lang] && I18N[lang][key]) || I18N.ar[key] || key;
+}
+function tf(key, vars) {
+  let s = t(key);
+  for (const k in vars) s = s.replace("{" + k + "}", vars[k]);
+  return s;
+}
+
+function applyLanguage() {
+  const rtl = lang === "ar" || lang === "ary";
+  document.documentElement.lang = lang === "ary" ? "ar-MA" : lang;
+  document.documentElement.dir = rtl ? "rtl" : "ltr";
+  document.getElementById("langSel").value = lang;
+
+  document.querySelectorAll("[data-i18n]").forEach(e => { e.textContent = t(e.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-title]").forEach(e => { e.title = t(e.dataset.i18nTitle); });
+
+  renderSliderAndCards();
+  renderCalibInfo();
+  if (pts.length) renderTable();
+}
+
+document.getElementById("langSel").addEventListener("change", e => {
+  lang = e.target.value;
+  localStorage.setItem("topo-lang", lang);
+  applyLanguage();
+});
+
 // =====================================================
 // الخلفية: خريطة مسح
 // =====================================================
@@ -432,13 +651,13 @@ function drawPlan() {
   for (let k = 0; k < 18; k++) {
     let d = "";
     for (let a = 0; a <= 360; a += 4) {
-      const t = a * Math.PI / 180;
+      const tt = a * Math.PI / 180;
       const r = 40 + k * 30;
       let x = 0, y = 0;
       centers.forEach(([cx, cy, w], i) => {
-        const rr = r * w + 10 * Math.sin(3 * t + k * 0.4 + i) + 6 * Math.cos(5 * t - k * 0.2);
-        x += (cx + rr * Math.cos(t)) / centers.length;
-        y += (cy + rr * Math.sin(t)) / centers.length;
+        const rr = r * w + 10 * Math.sin(3 * tt + k * 0.4 + i) + 6 * Math.cos(5 * tt - k * 0.2);
+        x += (cx + rr * Math.cos(tt)) / centers.length;
+        y += (cy + rr * Math.sin(tt)) / centers.length;
       });
       d += (a === 0 ? "M" : "L") + x.toFixed(1) + " " + y.toFixed(1);
     }
@@ -507,11 +726,9 @@ const SYS = {
 };
 const SYS_KEYS = Object.keys(SYS);
 
-// تحويل من قيمتين (حسب ترتيب الواجهة) إلى [x,y] بترتيب proj4
 function toProj(sysKey, a, b) {
   return SYS[sysKey].geo ? [b, a] : [a, b];
 }
-// من [x,y] بترتيب proj4 إلى قيمتين للعرض
 function fromProj(sysKey, xy) {
   return SYS[sysKey].geo ? [xy[1], xy[0]] : [xy[0], xy[1]];
 }
@@ -538,12 +755,9 @@ function showPage() {
   window.scrollTo({ top: 0, behavior: "instant" });
 
   if (sec === "tools") {
-    const list = document.getElementById("tools-list");
-    const conv = document.getElementById("tools-convert");
-    const pts = document.getElementById("tools-points");
-    list.classList.toggle("hidden", !!sub);
-    conv.classList.toggle("hidden", sub !== "convert");
-    pts.classList.toggle("hidden", sub !== "points");
+    document.getElementById("tools-list").classList.toggle("hidden", !!sub);
+    document.getElementById("tools-convert").classList.toggle("hidden", sub !== "convert");
+    document.getElementById("tools-points").classList.toggle("hidden", sub !== "points");
     setTimeout(() => {
       if (convMap) convMap.invalidateSize();
       if (pMap) pMap.invalidateSize();
@@ -553,15 +767,20 @@ function showPage() {
 window.addEventListener("hashchange", showPage);
 
 // =====================================================
-// السلايد
+// البيانات والعرض (السلايد والبطاقات)
 // =====================================================
+let DATA = null;
 let slideTimer = null;
+
+const SECTION_COLORS = { apps: "#185FA5", articles: "#3B6D11", jobs: "#EF9F27", media: "#639922", tools: "#0C447C", contact: "#D85A30" };
+const SECTION_ICONS = { apps: "📱", articles: "📰", jobs: "💼", media: "🎬", tools: "🧭", contact: "✉️" };
+
 function renderSlider(slides) {
   const box = document.getElementById("slider");
   box.innerHTML = "";
   const list = (slides && slides.length) ? slides : [{
-    title: "مرحبا بكم فـ Topographie",
-    text: "تطبيقات، مقالات، فرص عمل، ومشاريع بالصور والفيديو، وأدوات تساعدك فالعمل الميداني."
+    title: t("slide_title"),
+    text: t("slide_text")
   }];
 
   const items = list.map(s => {
@@ -575,7 +794,7 @@ function renderSlider(slides) {
     cap.appendChild(el("h2", "", s.title || ""));
     cap.appendChild(el("p", "", s.text || ""));
     if (s.link) {
-      const a = el("a", "", "اقرا المزيد");
+      const a = el("a", "", t("read_more"));
       a.href = s.link;
       cap.appendChild(a);
     }
@@ -588,7 +807,7 @@ function renderSlider(slides) {
   const dotBtns = list.map((_, i) => {
     const b = el("button");
     b.type = "button";
-    b.setAttribute("aria-label", "سلايد " + (i + 1));
+    b.setAttribute("aria-label", String(i + 1));
     b.onclick = () => go(i);
     dots.appendChild(b);
     return b;
@@ -608,13 +827,6 @@ function renderSlider(slides) {
   if (items.length > 1) slideTimer = setInterval(() => go((current + 1) % items.length), 5000);
 }
 
-// =====================================================
-// الأقسام
-// =====================================================
-const SECTION_COLORS = { apps: "#185FA5", articles: "#3B6D11", jobs: "#EF9F27", media: "#639922", tools: "#0C447C", contact: "#D85A30" };
-const SECTION_LABELS = { apps: "التطبيقات", articles: "المقالات", jobs: "فرص العمل", media: "الميديا", tools: "الأدوات", contact: "التواصل" };
-const SECTION_ICONS = { apps: "📱", articles: "📰", jobs: "💼", media: "🎬", tools: "🧭", contact: "✉️" };
-
 function renderHome(covers) {
   const box = document.getElementById("homeGrid");
   box.innerHTML = "";
@@ -623,14 +835,14 @@ function renderHome(covers) {
     card.style.setProperty("--c", SECTION_COLORS[key]);
     if (covers && covers[key]) {
       const img = el("img", "cover");
-      img.src = covers[key]; img.alt = SECTION_LABELS[key];
+      img.src = covers[key]; img.alt = t("section_" + key);
       card.appendChild(img);
     } else {
       card.appendChild(el("div", "cover-icon", SECTION_ICONS[key]));
     }
     const pad = el("div", "pad");
-    pad.appendChild(el("h3", "", SECTION_LABELS[key]));
-    const a = el("a", "btn", "فتح");
+    pad.appendChild(el("h3", "", t("section_" + key)));
+    const a = el("a", "btn", t("open"));
     a.href = "#" + key;
     pad.appendChild(a);
     card.appendChild(pad);
@@ -641,17 +853,17 @@ function renderHome(covers) {
 function renderApps(apps) {
   const box = document.getElementById("appsList");
   box.innerHTML = "";
-  if (!apps || !apps.length) return emptyMsg(box, "ما كايناش تطبيقات دابا.");
+  if (!apps || !apps.length) return emptyMsg(box, t("no_apps"));
   apps.forEach(a => {
     const card = el("div", "card");
     card.style.setProperty("--c", SECTION_COLORS.apps);
     if (a.image) { const img = el("img", "cover"); img.src = a.image; img.alt = a.name; card.appendChild(img); }
     else card.appendChild(el("div", "cover-icon", "📱"));
     const pad = el("div", "pad");
-    pad.appendChild(el("span", "tag", a.type === "apk" ? "APK" : "رابط"));
+    pad.appendChild(el("span", "tag", a.type === "apk" ? t("tag_apk") : t("tag_link")));
     pad.appendChild(el("h3", "", a.name));
     pad.appendChild(el("p", "", a.description || ""));
-    const link = el("a", "btn", a.type === "apk" ? "تحميل" : "فتح");
+    const link = el("a", "btn", a.type === "apk" ? t("download") : t("open"));
     link.href = a.link;
     if (a.type === "apk") link.download = ""; else { link.target = "_blank"; link.rel = "noopener"; }
     pad.appendChild(link);
@@ -663,7 +875,7 @@ function renderApps(apps) {
 function renderArticles(articles) {
   const box = document.getElementById("articlesList");
   box.innerHTML = "";
-  if (!articles || !articles.length) return emptyMsg(box, "ما كايناش مقالات دابا.");
+  if (!articles || !articles.length) return emptyMsg(box, t("no_articles"));
   articles.forEach(a => {
     const card = el("div", "box");
     card.style.borderInlineStart = "5px solid " + SECTION_COLORS.articles;
@@ -680,7 +892,7 @@ function renderArticles(articles) {
 function renderJobs(jobs) {
   const box = document.getElementById("jobsList");
   box.innerHTML = "";
-  if (!jobs || !jobs.length) return emptyMsg(box, "ما كايناش فرص عمل دابا.");
+  if (!jobs || !jobs.length) return emptyMsg(box, t("no_jobs"));
   jobs.forEach(j => {
     const card = el("div", "card");
     card.style.setProperty("--c", SECTION_COLORS.jobs);
@@ -691,7 +903,7 @@ function renderJobs(jobs) {
     pad.appendChild(el("p", "meta", j.company || ""));
     pad.appendChild(el("p", "", j.description || ""));
     if (j.contact) {
-      const a = el("a", "btn yellow", "التقديم");
+      const a = el("a", "btn yellow", t("apply"));
       a.href = j.contact; a.target = "_blank"; a.rel = "noopener";
       pad.appendChild(a);
     }
@@ -703,7 +915,7 @@ function renderJobs(jobs) {
 function renderMedia(items) {
   const box = document.getElementById("mediaList");
   box.innerHTML = "";
-  if (!items || !items.length) return emptyMsg(box, "ما كاينة صور ولا فيديوهات دابا.");
+  if (!items || !items.length) return emptyMsg(box, t("no_media"));
   items.forEach(m => {
     const wrap = el("div", "media-item");
     if (m.type === "image") {
@@ -724,21 +936,20 @@ function renderMedia(items) {
   });
 }
 
+function renderSliderAndCards() {
+  const d = DATA || {};
+  renderSlider(d.slides || []);
+  renderHome(d.covers || {});
+  renderApps(d.apps || []);
+  renderArticles(d.articles || []);
+  renderJobs(d.jobs || []);
+  renderMedia(d.media || []);
+}
+
 fetch("data.json", { cache: "no-store" })
   .then(r => r.json())
-  .then(data => {
-    renderSlider(data.slides);
-    renderHome(data.covers);
-    renderApps(data.apps);
-    renderArticles(data.articles);
-    renderJobs(data.jobs);
-    renderMedia(data.media);
-  })
-  .catch(() => {
-    renderSlider([]);
-    renderHome({});
-    renderApps([]); renderArticles([]); renderJobs([]); renderMedia([]);
-  });
+  .then(data => { DATA = data; renderSliderAndCards(); })
+  .catch(() => { DATA = {}; renderSliderAndCards(); });
 
 // =====================================================
 // أداة: تحويل الإحداثيات
@@ -768,18 +979,31 @@ document.getElementById("cRun").addEventListener("click", () => {
   const out = document.getElementById("cResult");
   try {
     const r = convertCoords();
-    if (!r) return (out.textContent = "أدخل قيمتين صالحتين");
+    if (!r) return (out.textContent = t("invalid_input"));
     const d = SYS[r.dst].geo ? 7 : 3;
     out.textContent = `${SYS[r.dst].a}: ${fmt(r.out[0], d)}\n${SYS[r.dst].b}: ${fmt(r.out[1], d)}`;
   } catch (e) {
-    out.textContent = "خطأ في التحويل: " + e.message;
+    out.textContent = t("error_prefix") + e.message;
   }
 });
+
+function addBaseLayers(map) {
+  const sat = L.tileLayer(
+    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    { maxZoom: 19, attribution: "Tiles © Esri, Maxar, Earthstar Geographics" }
+  );
+  const street = L.tileLayer(
+    "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+    { maxZoom: 19, attribution: "© OpenStreetMap" }
+  );
+  sat.addTo(map);
+  L.control.layers({ [t("map_sat")]: sat, [t("map_street")]: street }, null, { position: "topright" }).addTo(map);
+}
 
 function ensureConvMap() {
   if (convMap) return;
   convMap = L.map("cMap").setView([33.57, -7.59], 13);
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(convMap);
+  addBaseLayers(convMap);
 }
 let convMarker = null;
 
@@ -787,8 +1011,7 @@ document.getElementById("cShow").addEventListener("click", () => {
   ensureConvMap();
   try {
     const r = convertCoords();
-    if (!r) return alert("أدخل قيمتين صالحتين أولا");
-    // نحصل على lat و lon بشكل صريح، بلا ما نقلبهم
+    if (!r) return alert(t("alert_invalid"));
     let lat, lon;
     if (SYS[r.dst].geo) {
       lat = r.out[0];
@@ -804,12 +1027,12 @@ document.getElementById("cShow").addEventListener("click", () => {
     convMarker.bindPopup(`lat ${fmt(lat, 6)}<br>lon ${fmt(lon, 6)}`).openPopup();
     setTimeout(() => convMap.invalidateSize(), 100);
   } catch (e) {
-    alert("خطأ: " + e.message);
+    alert(t("error_prefix") + e.message);
   }
 });
 
 // =====================================================
-// أداة: نقط المسح والتطابق
+// أداة: نقاط المسح والمطابقة
 // =====================================================
 const pSys = document.getElementById("pSys");
 fillSelect(pSys, "LAMBERT1");
@@ -826,7 +1049,7 @@ let pCalibShown = false;
 function ensurePMap() {
   if (pMap) return;
   pMap = L.map("pMap").setView([33.57, -7.59], 13);
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(pMap);
+  addBaseLayers(pMap);
   pLayer = L.layerGroup().addTo(pMap);
 }
 
@@ -864,7 +1087,7 @@ document.getElementById("pFile").addEventListener("change", e => {
     activeSys = pSys.value;
     const { out, skipped } = parseText(reader.result, sepKey);
     if (!out.length) {
-      return showInfo("ما لقيت حتى نقطة صالحة. تأكد من الفاصل المختار.", true);
+      return showInfo(t("pinfo_none"), true);
     }
     pts = out.map(p => {
       const E = axis === "E" ? p.a : p.b;
@@ -877,7 +1100,9 @@ document.getElementById("pFile").addEventListener("change", e => {
     savePts();
     ensurePMap();
     onPointsChanged(true);
-    showInfo(`تحمّلو ${pts.length} نقطة` + (skipped ? ` (تجاهلنا ${skipped} سطر غالط)` : "") + ".", false);
+    let msg = tf("pinfo_loaded", { n: pts.length });
+    if (skipped) msg += tf("pinfo_skipped", { n: skipped });
+    showInfo(msg + ".", false);
     document.getElementById("pCalibBtn").disabled = false;
     document.getElementById("pFit").disabled = false;
     document.getElementById("exportBox").classList.remove("hidden");
@@ -968,9 +1193,9 @@ function renderTable() {
 }
 
 function renderCalibInfo() {
-  const piv = pivot >= 0 ? pts[pivot].name : "—";
+  const piv = pivot >= 0 && pts[pivot] ? pts[pivot].name : "—";
   document.getElementById("calibInfo").textContent =
-    `المحددة: ${pSel.size} نقطة | النقطة الثابتة: ${piv}`;
+    tf("calib_info", { s: pSel.size, p: piv });
 }
 
 function toggleSel(i) {
@@ -998,25 +1223,23 @@ document.getElementById("selNone").addEventListener("click", () => {
   onPointsChanged(false);
 });
 
-// الإزاحة: تطبيق على المحددة فقط
 function moveSelected(dE, dN) {
-  if (!pSel.size) return alert("حدد نقط أولا");
+  if (!pSel.size) return alert(t("alert_select"));
   pushHistory();
   pSel.forEach(i => { pts[i].E += dE; pts[i].N += dN; });
   onPointsChanged(false);
 }
 
-// الدوران: حول النقطة الثابتة، للمحددة فقط
 function rotateSelected(deg) {
-  if (!pSel.size) return alert("حدد نقط أولا");
-  if (pivot < 0) return alert("اختار نقطة ثابتة من الجدول أولا");
+  if (!pSel.size) return alert(t("alert_select"));
+  if (pivot < 0) return alert(t("alert_pivot"));
   pushHistory();
-  const t = deg * Math.PI / 180;
+  const rad = deg * Math.PI / 180;
   const pE = pts[pivot].E, pN = pts[pivot].N;
   pSel.forEach(i => {
     const dx = pts[i].E - pE, dy = pts[i].N - pN;
-    pts[i].E = pE + dx * Math.cos(t) - dy * Math.sin(t);
-    pts[i].N = pN + dx * Math.sin(t) + dy * Math.cos(t);
+    pts[i].E = pE + dx * Math.cos(rad) - dy * Math.sin(rad);
+    pts[i].N = pN + dx * Math.sin(rad) + dy * Math.cos(rad);
   });
   onPointsChanged(false);
 }
@@ -1031,14 +1254,14 @@ document.getElementById("rotCcw").onclick = () => rotateSelected(stepDeg());
 document.getElementById("rotCw").onclick = () => rotateSelected(-stepDeg());
 
 document.getElementById("undoBtn").addEventListener("click", () => {
-  if (!history.length) return alert("ما كاينش شي تراجع");
+  if (!history.length) return alert(t("alert_undo"));
   const snap = history.pop();
   snap.forEach((v, i) => { pts[i].E = v[0]; pts[i].N = v[1]; });
   onPointsChanged(false);
 });
 
 document.getElementById("resetBtn").addEventListener("click", () => {
-  if (!confirm("واش ترجع كاع النقط للأصل؟")) return;
+  if (!confirm(t("confirm_reset"))) return;
   pushHistory();
   pts.forEach(p => { p.E = p.E0; p.N = p.N0; });
   onPointsChanged(false);
@@ -1081,7 +1304,7 @@ function downloadText(text, name, type) {
   URL.revokeObjectURL(a.href);
 }
 
-// استرجاع النقط المحفوظة إن وجدت
+// استرجاع النقاط المحفوظة إن وجدت
 try {
   const saved = JSON.parse(localStorage.getItem("topo-pts-v5") || "null");
   if (saved && saved.pts && saved.pts.length) {
@@ -1097,6 +1320,7 @@ try {
   }
 } catch (e) { /* تجاهل */ }
 
+applyLanguage();
 showPage();
 document.getElementById("year").textContent = new Date().getFullYear();
 </script>
