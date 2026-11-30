@@ -1,0 +1,44 @@
+{
+  "covers": {
+    "apps": "",
+    "articles": "",
+    "jobs": "",
+    "media": "",
+    "tools": "",
+    "contact": ""
+  },
+  "apps": [
+    {
+      "name": "تطبيق مثال",
+      "description": "وصف مختصر للتطبيق وما يقدمه.",
+      "type": "apk",
+      "link": "downloads/app-example.apk",
+      "image": ""
+    }
+  ],
+  "articles": [
+    {
+      "title": "مقال مثال",
+      "date": "2026-11-30",
+      "image": "",
+      "body": "هاد الفقرة الأولى ديال المقال.\nوهادي الفقرة الثانية."
+    }
+  ],
+  "jobs": [
+    {
+      "title": "مساح طوبوغرافي",
+      "company": "اسم الشركة",
+      "location": "المدينة، البلد",
+      "description": "وصف مختصر للوظيفة والشروط.",
+      "contact": "mailto:votre@email.com",
+      "image": ""
+    }
+  ],
+  "media": [
+    {
+      "type": "image",
+      "src": "images/logo.png",
+      "title": "الشعار (مثال)"
+    }
+  ]
+}
