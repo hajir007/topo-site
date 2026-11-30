@@ -788,12 +788,20 @@ document.getElementById("cShow").addEventListener("click", () => {
   try {
     const r = convertCoords();
     if (!r) return alert("أدخل قيمتين صالحتين أولا");
-    const [lon, lat] = proj4(r.dst, "WGS84", r.out);
-    const ll = proj4("WGS84", "WGS84", [lon, lat]);
+    // نحصل على lat و lon بشكل صريح، بلا ما نقلبهم
+    let lat, lon;
+    if (SYS[r.dst].geo) {
+      lat = r.out[0];
+      lon = r.out[1];
+    } else {
+      const [x, y] = proj4(r.dst, "WGS84", r.out); // proj4 يرجع [lon, lat]
+      lon = x;
+      lat = y;
+    }
     if (convMarker) convMap.removeLayer(convMarker);
-    convMarker = L.marker([ll[1], ll[0]]).addTo(convMap);
-    convMap.setView([ll[1], ll[0]], 17);
-    convMarker.bindPopup(`lat ${fmt(ll[1], 6)}<br>lon ${fmt(ll[0], 6)}`).openPopup();
+    convMarker = L.marker([lat, lon]).addTo(convMap);
+    convMap.setView([lat, lon], 17);
+    convMarker.bindPopup(`lat ${fmt(lat, 6)}<br>lon ${fmt(lon, 6)}`).openPopup();
     setTimeout(() => convMap.invalidateSize(), 100);
   } catch (e) {
     alert("خطأ: " + e.message);
