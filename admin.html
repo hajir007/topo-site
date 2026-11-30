@@ -85,6 +85,7 @@
       <option value="video">فيديو (ميديا)</option>
       <option value="job">فرصة عمل</option>
       <option value="app">تطبيق</option>
+      <option value="slide">سلايد (الصفحة الرئيسية)</option>
     </select>
 
     <div id="fTitle">
@@ -134,6 +135,15 @@
       <p class="hint">الحد الأقصى 40 MB.</p>
       <label>ولا رابط خارجي</label>
       <input id="appLink" class="ltr" placeholder="https://...">
+    </div>
+
+    <div data-for="slide">
+      <label>صورة السلايد (الأحسن أفقية)</label>
+      <input id="slideFile" type="file" accept="image/*">
+      <label>الجملة اللي كتجذب القارئ</label>
+      <textarea id="slideText" style="min-height:80px" placeholder="مثلا: خرائط دقيقة فأي وقت ومكان."></textarea>
+      <label>رابط (اختياري)</label>
+      <input id="slideLink" class="ltr" placeholder="https://...">
     </div>
 
     <div id="genericImageWrap">
@@ -237,7 +247,9 @@ async function readData() {
   const r = await fetch(ghUrl("data.json") + "?ref=main", { headers: ghHeaders() });
   if (!r.ok) throw new Error("ما قدرتش نقرأ data.json (" + r.status + "). تأكد من Token والاسم.");
   const j = await r.json();
-  return { data: JSON.parse(b64ToUtf8(j.content)), sha: j.sha };
+  const d = JSON.parse(b64ToUtf8(j.content));
+  d.slides = d.slides || [];
+  return { data: d, sha: j.sha };
 }
 async function putFile(path, b64, message, sha) {
   const body = { message, content: b64, branch: "main" };
@@ -369,6 +381,21 @@ $("form").addEventListener("submit", async e => {
       msg = "App: " + $("title").value.trim();
     }
 
+    if (type === "slide") {
+      const f = $("slideFile").files[0];
+      if (!f) throw new Error("اختار صورة للسلايد");
+      const title = $("title").value.trim();
+      if (!title) throw new Error("ضع عنوان السلايد");
+      const image = await uploadImage(f);
+      data.slides.unshift({
+        title,
+        text: $("slideText").value.trim(),
+        link: $("slideLink").value.trim(),
+        image
+      });
+      msg = "Slide: " + title;
+    }
+
     await writeData(data, sha, "Add " + msg);
     status("تم النشر! غادي يبان فالموقع بعد دقيقة أو اثنتين.", "ok");
     $("form").reset();
@@ -386,7 +413,8 @@ const SECTIONS = [
   { key: "articles", label: "المقالات", name: a => a.title },
   { key: "apps",     label: "التطبيقات", name: a => a.name },
   { key: "jobs",     label: "فرص العمل", name: j => j.title },
-  { key: "media",    label: "الميديا",   name: m => m.title || m.src }
+  { key: "media",    label: "الميديا",   name: m => m.title || m.src },
+  { key: "slides",   label: "السلايد",   name: s => s.title }
 ];
 const FILE_RE = /^(images|videos|downloads)\//;
 
