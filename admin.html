@@ -150,8 +150,9 @@
     </div>
 
     <div data-for="slide">
-      <label>صورة السلايد (الأحسن أفقية)</label>
-      <input id="slideFile" type="file" accept="image/*">
+      <label>صور السلايد (تقدر تختار 10 وأكثر مرة وحدة)</label>
+      <input id="slideFile" type="file" accept="image/*" multiple>
+      <p class="hint">إلا اخترتي أكثر من صورة، كتتزاد بلا عنوان ولا جملة. كل صورة كتتقص وحدها قبل الرفع.</p>
       <label>الجملة اللي كتجذب القارئ</label>
       <textarea id="slideText" style="min-height:80px" placeholder="مثلا: خرائط دقيقة فأي وقت ومكان."></textarea>
       <label>رابط (اختياري)</label>
@@ -550,18 +551,36 @@ $("form").addEventListener("submit", async e => {
     }
 
     if (type === "slide") {
-      const f = $("slideFile").files[0];
-      if (!f) throw new Error("اختار صورة للسلايد");
+      const files = Array.from($("slideFile").files || []);
+      if (!files.length) throw new Error("اختار صورة واحدة أو أكثر للسلايد");
       const title = $("title").value.trim();
-      if (!title) throw new Error("ضع عنوان السلايد");
-      const image = await uploadImage(f, "slide");
-      data.slides.unshift({
-        title,
-        text: $("slideText").value.trim(),
-        link: $("slideLink").value.trim(),
-        image
-      });
-      msg = "Slide: " + title;
+      const text = $("slideText").value.trim();
+      const link = $("slideLink").value.trim();
+      const single = files.length === 1;
+      const added = [];
+
+      for (let k = 0; k < files.length; k++) {
+        status(`جاري قص ورفع الصورة ${k + 1} من ${files.length}...`, "busy");
+        let image;
+        try {
+          image = await uploadImage(files[k], "slide");
+        } catch (err) {
+          // إلا ألغيتي صورة بعينها، نتجاوزوها ونكملو الباقي
+          if (String(err.message).includes("إلغاء")) continue;
+          throw err;
+        }
+        added.push({
+          title: single ? title : "",
+          text: single ? text : "",
+          link: single ? link : "",
+          image
+        });
+      }
+      if (!added.length) throw new Error("ما تزادت حتى صورة");
+
+      // الصور كتتزاد بنفس الترتيب اللي اخترتي
+      data.slides.unshift(...added);
+      msg = single ? "Slide: " + title : `Slides x${added.length}`;
     }
 
     await writeData(data, sha, "Add " + msg);
