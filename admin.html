@@ -653,7 +653,7 @@ const SECTIONS = [
   { key: "apps",     label: "التطبيقات", name: a => a.name },
   { key: "jobs",     label: "فرص العمل", name: j => j.title },
   { key: "media",    label: "الميديا",   name: m => m.title || m.src },
-  { key: "slides",   label: "السلايد",   name: s => s.title }
+  { key: "slides",   label: "السلايد",   name: s => s.title || (s.video ? "فيديو" : "صورة سلايد") }
 ];
 const FILE_RE = /^(images|videos|downloads)\//;
 
@@ -722,7 +722,7 @@ async function removeItem(key, item) {
     await writeData(data, sha, `Delete ${key}: ${name}`);
 
     // حذف الملفات المرتبطة إلا ما كانتش مستعملة فبلاصة أخرى
-    const paths = [removed.image, removed.src, removed.link]
+    const paths = [removed.image, removed.full, removed.src, removed.link, removed.video && removed.video.src]
       .filter(p => typeof p === "string" && FILE_RE.test(p));
     const warnings = [];
     for (const p of paths) {
