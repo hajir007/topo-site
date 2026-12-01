@@ -56,6 +56,10 @@
   .crow button { flex:1; padding:.7rem; border:none; border-radius:10px; font:inherit; font-weight:700; cursor:pointer; color:#fff; }
   .crow .ok { background:var(--green-2); }
   .crow .no { background:#6B7787; }
+  .rgrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(90px, 1fr)); gap:.5rem; max-height:50vh; overflow:auto; margin:.6rem 0; }
+  .rcell { position:relative; }
+  .rcell img { width:100%; height:90px; object-fit:cover; border-radius:8px; display:block; }
+  .rdel { position:absolute; top:4px; inset-inline-end:4px; width:26px; height:26px; border-radius:50%; border:none; background:#B03A3A; color:#fff; cursor:pointer; font-size:.8rem; }
   a.go {
     display:block; text-align:center; margin:1.5rem 0 1rem; padding:.85rem;
     border-radius:10px; background:#fff; color:var(--green); border:2px solid var(--green);
@@ -347,7 +351,7 @@ function openCropper(img, slot, done) {
   const row = document.createElement("div");
   row.className = "crow";
   const no = document.createElement("button");
-  no.type = "button"; no.className = "no"; no.textContent = "إلغاء";
+  no.type = "button"; no.className = "no"; no.textContent = "مسح الصورة";
   const ok = document.createElement("button");
   ok.type = "button"; ok.className = "ok"; ok.textContent = "تأكيد";
   row.appendChild(no);
