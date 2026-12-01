@@ -172,6 +172,13 @@
   }
   .pov { position: fixed; inset: 0; background: rgba(0,0,0,.88); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 1rem; }
   .pbox { position: relative; width: 100%; max-width: 900px; }
+  .play-big {
+    position: absolute; top: 44%; left: 50%; transform: translate(-50%, -50%); z-index: 1;
+    width: 64px; height: 64px; border-radius: 50%; background: rgba(255,255,255,.92); color: var(--blue-dark);
+    display: flex; align-items: center; justify-content: center; font-size: 1.6rem; cursor: pointer; padding-inline-start: 4px;
+  }
+  .slide.vid { background: var(--blue-dark); }
+  .fullimg { width: 100%; height: auto; max-height: 85vh; object-fit: contain; display: block; border-radius: 8px; background: #000; }
   .pbox video, .pbox iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; background: #000; display: block; }
   .pclose {
     position: absolute; top: -44px; inset-inline-end: 0; background: #fff; border: none; border-radius: 50%;
@@ -822,7 +829,17 @@ function renderSlider(slides) {
     if (s.image) {
       const img = el("img");
       img.src = s.image; img.alt = s.title || "";
+      if (s.full) {
+        img.style.cursor = "zoom-in";
+        img.onclick = () => openImage(s.full, s.title);
+      }
       sl.appendChild(img);
+    }
+    if (s.video) {
+      sl.classList.add("vid");
+      const pl = el("div", "play-big", "▶");
+      pl.onclick = () => openPlayer(s.video);
+      sl.appendChild(pl);
     }
     const cap = el("div", "cap");
     cap.appendChild(el("h2", "", s.title || ""));
@@ -947,6 +964,21 @@ function renderJobs(jobs) {
     card.appendChild(pad);
     box.appendChild(card);
   });
+}
+
+function openImage(src, title) {
+  const ov = el("div", "pov");
+  ov.addEventListener("click", e => { if (e.target === ov) ov.remove(); });
+  const box = el("div", "pbox");
+  const im = el("img", "fullimg");
+  im.src = src;
+  im.alt = title || "";
+  box.appendChild(im);
+  const close = el("button", "pclose", "✕");
+  close.onclick = () => ov.remove();
+  box.appendChild(close);
+  ov.appendChild(box);
+  document.body.appendChild(ov);
 }
 
 function openPlayer(m) {
