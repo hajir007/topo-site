@@ -46,6 +46,16 @@
   #status.err { display:block; background:#fbe6e6; color:#8a2222; }
   #status.busy { display:block; background:#eef3ff; color:#2b3f7a; }
   details summary { cursor:pointer; color:var(--green); font-weight:600; }
+  .cov { position:fixed; inset:0; background:rgba(0,0,0,.7); z-index:200; display:flex; align-items:center; justify-content:center; padding:1rem; }
+  .cbox { background:#fff; border-radius:14px; padding:1rem; width:100%; max-width:400px; max-height:95vh; overflow:auto; }
+  .cbox h3 { margin:.2rem 0; color:var(--green); }
+  .cbox .meta { color:var(--muted); font-size:.88rem; }
+  .cstage { width:100%; max-width:340px; display:block; margin:.6rem auto; border-radius:10px; touch-action:none; cursor:grab; background:#111; }
+  .cwarn { background:#FBE6E6; color:#8A2222; padding:.5rem .7rem; border-radius:8px; font-size:.88rem; margin-top:.4rem; }
+  .crow { display:flex; gap:.6rem; margin-top:.8rem; }
+  .crow button { flex:1; padding:.7rem; border:none; border-radius:10px; font:inherit; font-weight:700; cursor:pointer; color:#fff; }
+  .crow .ok { background:var(--green-2); }
+  .crow .no { background:#6B7787; }
   a.go {
     display:block; text-align:center; margin:1.5rem 0 1rem; padding:.85rem;
     border-radius:10px; background:#fff; color:var(--green); border:2px solid var(--green);
@@ -114,6 +124,8 @@
       <p class="hint">الحد الأقصى 40 MB. الفيديوهات الكبيرة خاصها YouTube.</p>
       <label>ولا رابط YouTube (embed)</label>
       <input id="youtube" class="ltr" placeholder="https://www.youtube.com/embed/...">
+      <label>صورة الغلاف (اختياري)</label>
+      <input id="posterFile" type="file" accept="image/*">
     </div>
 
     <div data-for="job">
@@ -133,7 +145,7 @@
       <label>ملف APK (ولا اترك فارغ إلا كان عندك رابط)</label>
       <input id="apkFile" type="file" accept=".apk,application/vnd.android.package-archive">
       <p class="hint">الحد الأقصى 40 MB.</p>
-      <label>ولا رابط خارجي</label>
+      <label>رابط التحميل (Google Drive ولا أي موقع)</label>
       <input id="appLink" class="ltr" placeholder="https://...">
     </div>
 
@@ -279,8 +291,162 @@ function status(msg, kind) {
   s.textContent = msg;
   s.className = kind;
 }
-async function uploadImage(file) {
-  const b64 = await compressImage(file);
+// ---------- قص الصورة قبل الرفع ----------
+const SLOT_ASPECT = { slide: [16, 9], article: [16, 9], photo: [16, 9], job: [16, 9], app: [16, 9], "video-poster": [16, 9] };
+const SLOT_LABEL = {
+  slide: "السلايد (الصفحة الرئيسية)", article: "صورة المقال", photo: "صورة الميديا",
+  job: "صورة الوظيفة", app: "صورة التطبيق", "video-poster": "صورة غلاف الفيديو"
+};
+const CROP_OPTIONS = [[16, 9, "16:9 (أفقي، المعتاد)"], [4, 3, "4:3"], [1, 1, "1:1 (مربع)"], [9, 16, "9:16 (عمودي)"]];
+const STAGE = 340;
+
+function cropImage(file, slot) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => openCropper(img, slot, resolve);
+    img.onerror = () => reject(new Error("ما قدرتش نحمل الصورة"));
+    img.src = url;
+  });
+}
+
+function openCropper(img, slot, done) {
+  const std = SLOT_ASPECT[slot];
+  const ov = document.createElement("div");
+  ov.className = "cov";
+  const box = document.createElement("div");
+  box.className = "cbox";
+
+  const h = document.createElement("h3");
+  h.textContent = "قص الصورة: " + SLOT_LABEL[slot];
+  const p = document.createElement("p");
+  p.className = "meta";
+  p.textContent = "المقاس المعتاد لهاد البلاصة هو 16:9. حرّك الصورة وكبّر باش تختار المنطقة اللي بغيتي.";
+
+  const lblShape = document.createElement("label");
+  lblShape.textContent = "الشكل";
+  const sel = document.createElement("select");
+  CROP_OPTIONS.forEach(([w, hh, label]) => sel.add(new Option(label, w + ":" + hh)));
+  sel.value = std[0] + ":" + std[1];
+
+  const warn = document.createElement("div");
+  warn.className = "cwarn hidden";
+  warn.textContent = "تنبيه: هاد الشكل ماشي هو المعتاد لهاد البلاصة (16:9)، وقد تتقص أو تتغير الصورة فالموقع.";
+
+  const canvas = document.createElement("canvas");
+  canvas.width = STAGE; canvas.height = STAGE;
+  canvas.className = "cstage";
+  const ctx = canvas.getContext("2d");
+
+  const lblZoom = document.createElement("label");
+  lblZoom.textContent = "التكبير";
+  const zoom = document.createElement("input");
+  zoom.type = "range"; zoom.min = "1"; zoom.max = "3"; zoom.step = "0.01"; zoom.value = "1";
+
+  const row = document.createElement("div");
+  row.className = "crow";
+  const no = document.createElement("button");
+  no.type = "button"; no.className = "no"; no.textContent = "إلغاء";
+  const ok = document.createElement("button");
+  ok.type = "button"; ok.className = "ok"; ok.textContent = "تأكيد";
+  row.appendChild(no);
+  row.appendChild(ok);
+
+  box.append(h, p, lblShape, sel, warn, canvas, lblZoom, zoom, row);
+  ov.appendChild(box);
+  document.body.appendChild(ov);
+
+  let aw = std[0], ah = std[1], z = 1;
+  let fw, fh, fx0, fy0, s0, s, ox, oy;
+
+  function clamp() {
+    const iw = img.width * s, ih = img.height * s;
+    ox = Math.min(fx0, Math.max(fx0 + fw - iw, ox));
+    oy = Math.min(fy0, Math.max(fy0 + fh - ih, oy));
+  }
+  function layout() {
+    const a = aw / ah;
+    if (a >= 1) { fw = STAGE - 24; fh = fw / a; }
+    else { fh = STAGE - 24; fw = fh * a; }
+    fx0 = (STAGE - fw) / 2;
+    fy0 = (STAGE - fh) / 2;
+    s0 = Math.max(fw / img.width, fh / img.height);
+    s = s0 * z;
+    ox = fx0 + (fw - img.width * s) / 2;
+    oy = fy0 + (fh - img.height * s) / 2;
+    clamp();
+  }
+  function draw() {
+    ctx.fillStyle = "#111";
+    ctx.fillRect(0, 0, STAGE, STAGE);
+    ctx.drawImage(img, ox, oy, img.width * s, img.height * s);
+    ctx.fillStyle = "rgba(0,0,0,.55)";
+    ctx.fillRect(0, 0, STAGE, STAGE);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(fx0, fy0, fw, fh);
+    ctx.clip();
+    ctx.drawImage(img, ox, oy, img.width * s, img.height * s);
+    ctx.restore();
+    ctx.strokeStyle = "#FAC775";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(fx0, fy0, fw, fh);
+    warn.classList.toggle("hidden", aw === std[0] && ah === std[1]);
+  }
+  function close() { ov.remove(); }
+
+  sel.onchange = () => {
+    [aw, ah] = sel.value.split(":").map(Number);
+    layout();
+    draw();
+  };
+  zoom.oninput = () => {
+    const cx = (fx0 + fw / 2 - ox) / s, cy = (fy0 + fh / 2 - oy) / s;
+    z = parseFloat(zoom.value);
+    s = s0 * z;
+    ox = fx0 + fw / 2 - cx * s;
+    oy = fy0 + fh / 2 - cy * s;
+    clamp();
+    draw();
+  };
+
+  let drag = null;
+  canvas.onpointerdown = e => { drag = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); };
+  canvas.onpointermove = e => {
+    if (!drag) return;
+    const f = STAGE / canvas.getBoundingClientRect().width;
+    ox += (e.clientX - drag.x) * f;
+    oy += (e.clientY - drag.y) * f;
+    drag = { x: e.clientX, y: e.clientY };
+    clamp();
+    draw();
+  };
+  canvas.onpointerup = canvas.onpointercancel = () => { drag = null; };
+
+  no.onclick = () => { close(); done(null); };
+  ok.onclick = () => {
+    const sx = (fx0 - ox) / s, sy = (fy0 - oy) / s, sw = fw / s, sh = fh / s;
+    const LONG = 1600;
+    const outW = aw >= ah ? LONG : Math.round(LONG * aw / ah);
+    const outH = aw >= ah ? Math.round(LONG * ah / aw) : LONG;
+    const oc = document.createElement("canvas");
+    oc.width = outW; oc.height = outH;
+    const octx = oc.getContext("2d");
+    octx.fillStyle = "#fff";
+    octx.fillRect(0, 0, outW, outH);
+    octx.drawImage(img, sx, sy, sw, sh, 0, 0, outW, outH);
+    const b64 = oc.toDataURL("image/jpeg", 0.85).split(",")[1];
+    close();
+    done(b64);
+  };
+
+  layout();
+  draw();
+}
+
+async function uploadImage(file, slot) {
+  const b64 = await cropImage(file, slot);
+  if (!b64) throw new Error("تم إلغاء الصورة");
   const path = `images/${Date.now()}.jpg`;
   await putFile(path, b64, "Upload image", null);
   return path;
@@ -314,7 +480,7 @@ $("form").addEventListener("submit", async e => {
 
     if (type === "article") {
       const title = $("title").value.trim();
-      const image = $("articleImage").files[0] ? await uploadImage($("articleImage").files[0]) : "";
+      const image = $("articleImage").files[0] ? await uploadImage($("articleImage").files[0], "article") : "";
       data.articles.unshift({
         title,
         date: $("date").value || new Date().toISOString().slice(0, 10),
@@ -327,7 +493,7 @@ $("form").addEventListener("submit", async e => {
     if (type === "photo") {
       const f = $("photoFile").files[0];
       if (!f) throw new Error("اختار صورة");
-      const src = await uploadImage(f);
+      const src = await uploadImage(f, "photo");
       data.media.unshift({ type: "image", src, title: $("title").value.trim() });
       msg = "Photo";
     }
@@ -336,11 +502,13 @@ $("form").addEventListener("submit", async e => {
       const yt = $("youtube").value.trim();
       const f = $("videoFile").files[0];
       if (yt) {
-        data.media.unshift({ type: "youtube", src: yt, title: $("title").value.trim() });
+        const poster = $("posterFile").files[0] ? await uploadImage($("posterFile").files[0], "video-poster") : "";
+        data.media.unshift({ type: "youtube", src: yt, title: $("title").value.trim(), poster });
       } else if (f) {
         const ext = (f.name.split(".").pop() || "mp4").toLowerCase();
         const src = await uploadBinary(f, "videos", ext);
-        data.media.unshift({ type: "video", src, title: $("title").value.trim() });
+        const poster = $("posterFile").files[0] ? await uploadImage($("posterFile").files[0], "video-poster") : "";
+        data.media.unshift({ type: "video", src, title: $("title").value.trim(), poster });
       } else {
         throw new Error("اختار فيديو ولا ضع رابط YouTube");
       }
@@ -348,7 +516,7 @@ $("form").addEventListener("submit", async e => {
     }
 
     if (type === "job") {
-      const image = $("genericImage").files[0] ? await uploadImage($("genericImage").files[0]) : "";
+      const image = $("genericImage").files[0] ? await uploadImage($("genericImage").files[0], "job") : "";
       data.jobs.unshift({
         title: $("title").value.trim(),
         company: $("company").value.trim(),
@@ -363,7 +531,7 @@ $("form").addEventListener("submit", async e => {
     if (type === "app") {
       const f = $("apkFile").files[0];
       const link = $("appLink").value.trim();
-      const image = $("genericImage").files[0] ? await uploadImage($("genericImage").files[0]) : "";
+      const image = $("genericImage").files[0] ? await uploadImage($("genericImage").files[0], "app") : "";
       let finalLink = link, appType = "link";
       if (f) {
         finalLink = await uploadBinary(f, "downloads", "apk");
@@ -386,7 +554,7 @@ $("form").addEventListener("submit", async e => {
       if (!f) throw new Error("اختار صورة للسلايد");
       const title = $("title").value.trim();
       if (!title) throw new Error("ضع عنوان السلايد");
-      const image = await uploadImage(f);
+      const image = await uploadImage(f, "slide");
       data.slides.unshift({
         title,
         text: $("slideText").value.trim(),
