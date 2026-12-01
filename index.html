@@ -178,6 +178,14 @@
     display: flex; align-items: center; justify-content: center; font-size: 1.6rem; cursor: pointer; padding-inline-start: 4px;
   }
   .slide.vid { background: var(--blue-dark); }
+  .arrow {
+    position: absolute; top: 42%; transform: translateY(-50%); z-index: 3;
+    width: 38px; height: 38px; border-radius: 50%; border: none;
+    background: rgba(255,255,255,.88); color: var(--blue-dark);
+    font-size: 1.5rem; line-height: 1; cursor: pointer;
+  }
+  .ar-next { left: 8px; }
+  .ar-prev { right: 8px; }
   .fullimg { width: 100%; height: auto; max-height: 85vh; object-fit: contain; display: block; border-radius: 8px; background: #000; }
   .pbox video, .pbox iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; background: #000; display: block; }
   .pclose {
@@ -874,8 +882,21 @@ function renderSlider(slides) {
     dotBtns[current].classList.add("on");
   }
   go(0);
-  clearInterval(slideTimer);
-  if (items.length > 1) slideTimer = setInterval(() => go((current + 1) % items.length), 5000);
+  function restart() {
+    clearInterval(slideTimer);
+    if (items.length > 1) slideTimer = setInterval(() => go((current + 1) % items.length), 5000);
+  }
+  restart();
+  if (items.length > 1) {
+    const nextBtn = el("button", "arrow ar-next", "‹");
+    const prevBtn = el("button", "arrow ar-prev", "›");
+    nextBtn.type = "button"; prevBtn.type = "button";
+    nextBtn.setAttribute("aria-label", "next");
+    prevBtn.setAttribute("aria-label", "previous");
+    nextBtn.onclick = e => { e.stopPropagation(); go((current + 1) % items.length); restart(); };
+    prevBtn.onclick = e => { e.stopPropagation(); go((current - 1 + items.length) % items.length); restart(); };
+    box.append(nextBtn, prevBtn);
+  }
 }
 
 function renderHome(covers) {
@@ -1125,7 +1146,7 @@ function renderSliderAndCards() {
   renderTicker(d.jobs || []);
 }
 
-fetch("data.json", { cache: "no-store" })
+fetch("data.json?v=" + Date.now(), { cache: "no-store" })
   .then(r => r.json())
   .then(data => { DATA = data; renderSliderAndCards(); })
   .catch(() => { DATA = {}; renderSliderAndCards(); });
