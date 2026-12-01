@@ -274,8 +274,20 @@ function ghHeaders() {
     "Content-Type": "application/json"
   };
 }
+// طلب لـ GitHub مع إعادة المحاولة إلا انقطع الاتصال
+async function ghFetch(url, opts) {
+  for (let i = 0; i < 3; i++) {
+    try {
+      return await fetch(url, opts);
+    } catch (err) {
+      await new Promise(r => setTimeout(r, 1500 * (i + 1)));
+    }
+  }
+  throw new Error("انقطع الاتصال مع GitHub. تأكد من الشبكة وعاود المحاولة.");
+}
+
 async function readData() {
-  const r = await fetch(ghUrl("data.json") + "?ref=main", { headers: ghHeaders() });
+  const r = await ghFetch(ghUrl("data.json") + "?ref=main", { headers: ghHeaders() });
   if (!r.ok) throw new Error("ما قدرتش نقرأ data.json (" + r.status + "). تأكد من Token والاسم.");
   const j = await r.json();
   const d = JSON.parse(b64ToUtf8(j.content));
@@ -289,7 +301,7 @@ async function readData() {
 async function putFile(path, b64, message, sha) {
   const body = { message, content: b64, branch: "main" };
   if (sha) body.sha = sha;
-  const r = await fetch(ghUrl(path), { method: "PUT", headers: ghHeaders(), body: JSON.stringify(body) });
+  const r = await ghFetch(ghUrl(path), { method: "PUT", headers: ghHeaders(), body: JSON.stringify(body) });
   if (!r.ok) {
     const e = new Error("فشل الحفظ (" + r.status + "): " + (await r.text()).slice(0, 200));
     e.status = r.status;
@@ -301,10 +313,10 @@ async function writeData(data, sha, message) {
   await putFile("data.json", b64, message, sha);
 }
 async function deleteRepoFile(path) {
-  const g = await fetch(ghUrl(path) + "?ref=main", { headers: ghHeaders() });
+  const g = await ghFetch(ghUrl(path) + "?ref=main", { headers: ghHeaders() });
   if (!g.ok) throw new Error("ما لقيتش الملف: " + path);
   const j = await g.json();
-  const r = await fetch(ghUrl(path), {
+  const r = await ghFetch(ghUrl(path), {
     method: "DELETE",
     headers: ghHeaders(),
     body: JSON.stringify({ message: "Delete " + path, sha: j.sha, branch: "main" })
