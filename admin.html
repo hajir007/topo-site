@@ -11,41 +11,47 @@
   body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; background:var(--bg); color:#1b2a21; line-height:1.7; }
   header { background:linear-gradient(135deg,var(--green),var(--green-2)); color:#fff; padding:1rem; }
   header h1 { margin:0; font-size:1.2rem; }
-  main { max-width:560px; margin:0 auto; padding:1rem; }
+  main { max-width:600px; margin:0 auto; padding:1rem; }
   .box { background:#fff; border:1px solid var(--border); border-radius:14px; padding:1rem; margin-bottom:1rem; }
   h2 { margin:.2rem 0 .6rem; font-size:1.05rem; color:var(--green); }
-  h3 { margin:1rem 0 .4rem; font-size:1rem; color:#1b2a21; border-bottom:1px solid var(--border); padding-bottom:.3rem; }
   label { display:block; font-weight:600; margin-top:.6rem; }
-  input, select, textarea {
-    width:100%; padding:.6rem; margin-top:.25rem; border:1px solid var(--border);
-    border-radius:8px; font:inherit; background:#fff;
-  }
-  textarea { min-height:120px; resize:vertical; }
+  input, select, textarea { width:100%; padding:.6rem; margin-top:.25rem; border:1px solid var(--border); border-radius:8px; font:inherit; background:#fff; }
+  textarea { min-height:110px; resize:vertical; }
   .ltr { direction:ltr; text-align:left; }
   .hint { color:var(--muted); font-size:.85rem; margin:.3rem 0 0; }
   .hidden { display:none !important; }
-  button.save, button.load {
-    width:100%; margin-top:1rem; padding:.85rem; border:none; border-radius:10px;
-    background:var(--green-2); color:#fff; font:inherit; font-size:1.05rem; font-weight:700; cursor:pointer;
-  }
+  button { font:inherit; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  button.save, button.load { width:100%; margin-top:1rem; padding:.85rem; border:none; border-radius:10px; background:var(--green-2); color:#fff; font-size:1.05rem; font-weight:700; }
   button.load { margin-top:0; font-size:.95rem; padding:.6rem; }
-  button:disabled { opacity:.6; }
-  .item {
-    display:flex; align-items:center; justify-content:space-between; gap:.6rem;
-    padding:.6rem .2rem; border-bottom:1px solid #eef2ef;
-  }
-  .item span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1; }
-  .item small { color:var(--muted); }
-  button.del {
-    flex:0 0 auto; padding:.4rem .75rem; border:none; border-radius:8px;
-    background:var(--danger); color:#fff; font:inherit; font-size:.9rem; cursor:pointer;
-  }
+  details summary { cursor:pointer; color:var(--green); font-weight:600; }
+
+  /* تبويبات المحتوى */
+  .tabs { display:flex; flex-wrap:wrap; gap:.4rem; margin:.8rem 0 .4rem; }
+  .tab { padding:.4rem .8rem; border:1px solid var(--border); border-radius:999px; background:#fff; color:var(--green); font-weight:600; }
+  .tab.on { background:var(--green-2); color:#fff; border-color:var(--green-2); }
+  .mtools { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; margin:.6rem 0; padding:.6rem; background:var(--bg); border-radius:10px; }
+  .mtools label { margin:0; display:flex; align-items:center; gap:.3rem; font-weight:600; }
+  .mtools input[type=checkbox] { width:auto; margin:0; }
+  .btn-s { padding:.45rem .8rem; border:none; border-radius:8px; color:#fff; font-size:.9rem; font-weight:600; }
+  .btn-s.sel { background:var(--green-2); }
+  .btn-s.danger { background:var(--danger); }
+  .btn-s.gray { background:#6b7787; }
+  .item { display:flex; align-items:center; gap:.6rem; padding:.55rem .2rem; border-bottom:1px solid #eef2ef; }
+  .item input[type=checkbox] { width:auto; margin:0; flex:0 0 auto; }
+  .item span { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .mthumb { width:52px; height:52px; object-fit:cover; border-radius:8px; flex:0 0 auto; background:var(--border); display:flex; align-items:center; justify-content:center; color:var(--green); font-weight:700; }
+  .item .del { flex:0 0 auto; padding:.4rem .7rem; border:none; border-radius:8px; background:var(--danger); color:#fff; font-size:.88rem; }
   .empty { color:var(--muted); font-style:italic; }
+
   #status { margin-top:.8rem; padding:.7rem; border-radius:10px; display:none; white-space:pre-wrap; }
   #status.ok { display:block; background:#e4f4ea; color:#1b5e3a; }
   #status.err { display:block; background:#fbe6e6; color:#8a2222; }
   #status.busy { display:block; background:#eef3ff; color:#2b3f7a; }
-  details summary { cursor:pointer; color:var(--green); font-weight:600; }
+  a.go { display:block; text-align:center; margin:1.5rem 0 1rem; padding:.85rem; border-radius:10px; background:#fff; color:var(--green); border:2px solid var(--green); text-decoration:none; font-weight:700; font-size:1.05rem; }
+  a.go:hover { background:var(--green); color:#fff; }
+
+  /* نافذة القص */
   .cov { position:fixed; inset:0; background:rgba(0,0,0,.7); z-index:200; display:flex; align-items:center; justify-content:center; padding:1rem; }
   .cbox { background:#fff; border-radius:14px; padding:1rem; width:100%; max-width:400px; max-height:95vh; overflow:auto; }
   .cbox h3 { margin:.2rem 0; color:var(--green); }
@@ -53,20 +59,9 @@
   .cstage { width:100%; max-width:340px; display:block; margin:.6rem auto; border-radius:10px; touch-action:none; cursor:grab; background:#111; }
   .cwarn { background:#FBE6E6; color:#8A2222; padding:.5rem .7rem; border-radius:8px; font-size:.88rem; margin-top:.4rem; }
   .crow { display:flex; gap:.6rem; margin-top:.8rem; }
-  .crow button { flex:1; padding:.7rem; border:none; border-radius:10px; font:inherit; font-weight:700; cursor:pointer; color:#fff; }
+  .crow button { flex:1; padding:.7rem; border:none; border-radius:10px; font-weight:700; color:#fff; }
   .crow .ok { background:var(--green-2); }
   .crow .no { background:#6B7787; }
-  .mthumb { width:52px; height:52px; object-fit:cover; border-radius:8px; flex:0 0 auto; background:var(--border); display:flex; align-items:center; justify-content:center; color:var(--green); font-weight:700; }
-  .rgrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(90px, 1fr)); gap:.5rem; max-height:50vh; overflow:auto; margin:.6rem 0; }
-  .rcell { position:relative; }
-  .rcell img { width:100%; height:90px; object-fit:cover; border-radius:8px; display:block; }
-  .rdel { position:absolute; top:4px; inset-inline-end:4px; width:26px; height:26px; border-radius:50%; border:none; background:#B03A3A; color:#fff; cursor:pointer; font-size:.8rem; }
-  a.go {
-    display:block; text-align:center; margin:1.5rem 0 1rem; padding:.85rem;
-    border-radius:10px; background:#fff; color:var(--green); border:2px solid var(--green);
-    text-decoration:none; font-weight:700; font-size:1.05rem;
-  }
-  a.go:hover { background:var(--green); color:#fff; }
 </style>
 </head>
 <body>
@@ -120,7 +115,7 @@
     <div data-for="photo">
       <label>الصورة</label>
       <input id="photoFile" type="file" accept="image/*">
-      <p class="hint">الصورة كتتصغر أوتوماتيكيا.</p>
+      <p class="hint">غادي تفتح نافذة القص قبل الحفظ.</p>
     </div>
 
     <div data-for="video">
@@ -177,10 +172,11 @@
     <button class="save" id="saveBtn" type="submit">حفظ ونشر</button>
   </form>
 
-  <!-- ===== الإدارة والحذف ===== -->
+  <!-- ===== المحتوى الحالي ===== -->
   <div class="box">
     <h2>المحتوى الحالي</h2>
     <button class="load" id="loadBtn" type="button">تحميل القائمة</button>
+    <div class="tabs" id="tabs"></div>
     <div id="manageBox"></div>
   </div>
 
@@ -193,6 +189,7 @@
 <script>
 const $ = id => document.getElementById(id);
 const STORE = "topo-admin";
+const FILE_RE = /^(images|videos|downloads)\//;
 
 // ---------- إعدادات محفوظة ----------
 const saved = JSON.parse(localStorage.getItem(STORE) || "{}");
@@ -212,6 +209,7 @@ function updateFields() {
   $("genericImageWrap").classList.toggle("hidden", !(t === "app" || t === "job"));
 }
 $("type").addEventListener("change", updateFields);
+updateFields();
 
 // تنبيه فاش الفيديو يتعدى 40 MB
 ["videoFile", "slideVideo"].forEach(id => {
@@ -223,7 +221,6 @@ $("type").addEventListener("change", updateFields);
     }
   });
 });
-updateFields();
 
 // ---------- أدوات الترميز والملفات ----------
 function utf8ToB64(str) {
@@ -283,13 +280,21 @@ async function readData() {
   const j = await r.json();
   const d = JSON.parse(b64ToUtf8(j.content));
   d.slides = d.slides || [];
+  d.articles = d.articles || [];
+  d.apps = d.apps || [];
+  d.jobs = d.jobs || [];
+  d.media = d.media || [];
   return { data: d, sha: j.sha };
 }
 async function putFile(path, b64, message, sha) {
   const body = { message, content: b64, branch: "main" };
   if (sha) body.sha = sha;
   const r = await fetch(ghUrl(path), { method: "PUT", headers: ghHeaders(), body: JSON.stringify(body) });
-  if (!r.ok) throw new Error("فشل الحفظ (" + r.status + "): " + (await r.text()).slice(0, 200));
+  if (!r.ok) {
+    const e = new Error("فشل الحفظ (" + r.status + "): " + (await r.text()).slice(0, 200));
+    e.status = r.status;
+    throw e;
+  }
 }
 async function writeData(data, sha, message) {
   const b64 = utf8ToB64(JSON.stringify(data, null, 2) + "\n");
@@ -307,13 +312,36 @@ async function deleteRepoFile(path) {
   if (!r.ok) throw new Error("ما قدرتش نمسح " + path + " (" + r.status + ")");
 }
 
-// ---------- الحفظ ----------
+// طابور للعمليات: واحدة بعد الأخرى، مع إعادة المحاولة إذا تبدل الملف (409)
+let writeChain = Promise.resolve();
+function updateData(mutator, message) {
+  const run = async () => {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const { data, sha } = await readData();
+      const result = mutator(data);
+      try {
+        await writeData(data, sha, message);
+        return { data, result };
+      } catch (err) {
+        if (err.status === 409) continue;
+        throw err;
+      }
+    }
+    throw new Error("ملف البيانات تبدّل بزاف ديال المرات، عاود المحاولة");
+  };
+  const p = writeChain.then(run);
+  writeChain = p.catch(() => {});
+  return p;
+}
+
+// ---------- الحالة ----------
 function status(msg, kind) {
   const s = $("status");
   s.textContent = msg;
   s.className = kind;
   s.scrollIntoView({ behavior: "smooth", block: "center" });
 }
+
 // ---------- قص الصورة قبل الرفع ----------
 const SLOT_ASPECT = { slide: [16, 9], article: [16, 9], photo: [16, 9], job: [16, 9], app: [16, 9], "video-poster": [16, 9] };
 const SLOT_LABEL = {
@@ -482,6 +510,7 @@ async function uploadImage(file, slot) {
   await putFile(path, b64, "Upload image", null);
   return path;
 }
+
 async function uploadBinary(file, folder, ext) {
   const size = file.size / (1024 * 1024);
   if (size > 40) throw new Error("الملف كبير (" + size.toFixed(0) + " MB). الحد 40 MB.");
@@ -491,6 +520,7 @@ async function uploadBinary(file, folder, ext) {
   return path;
 }
 
+// ---------- الإضافة ----------
 $("form").addEventListener("submit", async e => {
   e.preventDefault();
   const c = cfg();
@@ -506,18 +536,16 @@ $("form").addEventListener("submit", async e => {
   status("جاري الحفظ... تسنّى شوية", "busy");
 
   try {
-    const { data, sha } = await readData();
+    const today = new Date().toISOString().slice(0, 10);
+    let pending = [];   // { key, items: [] }
     let msg = "";
 
     if (type === "article") {
       const title = $("title").value.trim();
       const image = $("articleImage").files[0] ? await uploadImage($("articleImage").files[0], "article") : "";
-      data.articles.unshift({
-        title,
-        date: $("date").value || new Date().toISOString().slice(0, 10),
-        image,
-        body: $("body").value.trim()
-      });
+      pending.push({ key: "articles", items: [{
+        title, date: $("date").value || today, image, body: $("body").value.trim()
+      }] });
       msg = "Article: " + title;
     }
 
@@ -525,21 +553,22 @@ $("form").addEventListener("submit", async e => {
       const f = $("photoFile").files[0];
       if (!f) throw new Error("اختار صورة");
       const src = await uploadImage(f, "photo");
-      data.media.unshift({ type: "image", src, title: $("title").value.trim() });
+      pending.push({ key: "media", items: [{ type: "image", src, title: $("title").value.trim() }] });
       msg = "Photo";
     }
 
     if (type === "video") {
       const yt = $("youtube").value.trim();
       const f = $("videoFile").files[0];
+      const title = $("title").value.trim();
       if (yt) {
         const poster = $("posterFile").files[0] ? await uploadImage($("posterFile").files[0], "video-poster") : "";
-        data.media.unshift({ type: "youtube", src: yt, title: $("title").value.trim(), poster });
+        pending.push({ key: "media", items: [{ type: "youtube", src: yt, title, poster }] });
       } else if (f) {
+        const poster = $("posterFile").files[0] ? await uploadImage($("posterFile").files[0], "video-poster") : "";
         const ext = (f.name.split(".").pop() || "mp4").toLowerCase();
         const src = await uploadBinary(f, "videos", ext);
-        const poster = $("posterFile").files[0] ? await uploadImage($("posterFile").files[0], "video-poster") : "";
-        data.media.unshift({ type: "video", src, title: $("title").value.trim(), poster });
+        pending.push({ key: "media", items: [{ type: "video", src, title, poster }] });
       } else {
         throw new Error("اختار فيديو ولا ضع رابط YouTube");
       }
@@ -547,16 +576,17 @@ $("form").addEventListener("submit", async e => {
     }
 
     if (type === "job") {
+      const title = $("title").value.trim();
       const image = $("genericImage").files[0] ? await uploadImage($("genericImage").files[0], "job") : "";
-      data.jobs.unshift({
-        title: $("title").value.trim(),
+      pending.push({ key: "jobs", items: [{
+        title,
         company: $("company").value.trim(),
         location: $("location").value.trim(),
         description: $("jobDesc").value.trim(),
         contact: $("contact").value.trim(),
         image
-      });
-      msg = "Job: " + $("title").value.trim();
+      }] });
+      msg = "Job: " + title;
     }
 
     if (type === "app") {
@@ -570,77 +600,74 @@ $("form").addEventListener("submit", async e => {
       } else if (!link) {
         throw new Error("ضع ملف APK ولا رابط");
       }
-      data.apps.unshift({
-        name: $("title").value.trim(),
-        description: $("appDesc").value.trim(),
-        type: appType,
-        link: finalLink,
-        image
-      });
-      msg = "App: " + $("title").value.trim();
+      const name = $("title").value.trim();
+      pending.push({ key: "apps", items: [{
+        name, description: $("appDesc").value.trim(), type: appType, link: finalLink, image
+      }] });
+      msg = "App: " + name;
     }
 
-    if (type === "slide" && ($("slideVideo").files[0] || $("slideYoutube").value.trim())) {
-      const vFile = $("slideVideo").files[0];
-      const yt = $("slideYoutube").value.trim();
-      const title0 = $("title").value.trim();
-      const pics = Array.from($("slideFile").files || []);
-      const poster = pics.length ? await uploadImage(pics[0], "slide") : "";
-      let video;
-      if (yt) {
-        video = { type: "youtube", src: yt };
-      } else {
-        const ext = (vFile.name.split(".").pop() || "mp4").toLowerCase();
-        video = { type: "video", src: await uploadBinary(vFile, "videos", ext) };
-      }
-      data.slides.unshift({
-        title: title0,
-        text: $("slideText").value.trim(),
-        link: $("slideLink").value.trim(),
-        image: poster,
-        video
-      });
-      msg = "Slide video: " + title0;
-    } else if (type === "slide") {
-      const files = Array.from($("slideFile").files || []);
-      if (!files.length) throw new Error("اختار صورة واحدة أو أكثر للسلايد");
+    if (type === "slide") {
       const title = $("title").value.trim();
       const text = $("slideText").value.trim();
       const link = $("slideLink").value.trim();
-      const single = files.length === 1;
-      const added = [];
+      const vFile = $("slideVideo").files[0];
+      const yt = $("slideYoutube").value.trim();
 
-      for (let k = 0; k < files.length; k++) {
-        status(`جاري قص ورفع الصورة ${k + 1} من ${files.length}...`, "busy");
-        let image, full;
-        try {
-          image = await uploadImage(files[k], "slide");
-          full = await uploadOriginal(files[k]);
-        } catch (err) {
-          // إلا ألغيتي صورة بعينها، نتجاوزوها ونكملو الباقي
-          if (String(err.message).includes("إلغاء")) continue;
-          throw err;
+      if (vFile || yt) {
+        // سلايد فيديو
+        const pics = Array.from($("slideFile").files || []);
+        const poster = pics.length ? await uploadImage(pics[0], "slide") : "";
+        let video;
+        if (yt) {
+          video = { type: "youtube", src: yt };
+        } else {
+          const ext = (vFile.name.split(".").pop() || "mp4").toLowerCase();
+          video = { type: "video", src: await uploadBinary(vFile, "videos", ext) };
         }
-        added.push({
-          title: single ? title : "",
-          text: single ? text : "",
-          link: single ? link : "",
-          image,
-          full
-        });
+        pending.push({ key: "slides", items: [{ title, text, link, image: poster, video }] });
+        msg = "Slide video: " + title;
+      } else {
+        // صورة واحدة أو عدة صور
+        const files = Array.from($("slideFile").files || []);
+        if (!files.length) throw new Error("اختار صورة واحدة أو أكثر للسلايد");
+        const single = files.length === 1;
+        const added = [];
+        for (let k = 0; k < files.length; k++) {
+          status(`جاري قص ورفع الصورة ${k + 1} من ${files.length}...`, "busy");
+          let image, full;
+          try {
+            image = await uploadImage(files[k], "slide");
+          } catch (err) {
+            // إلا مسحتي صورة وحدة، كنتجاوزوها ونكملو الباقي
+            if (String(err.message).includes("إلغاء")) continue;
+            throw err;
+          }
+          full = await uploadOriginal(files[k]);
+          added.push({
+            title: single ? title : "",
+            text: single ? text : "",
+            link: single ? link : "",
+            image,
+            full
+          });
+        }
+        if (!added.length) throw new Error("ما تزادت حتى صورة");
+        pending.push({ key: "slides", items: added });
+        msg = single ? "Slide: " + title : `Slides x${added.length}`;
       }
-      if (!added.length) throw new Error("ما تزادت حتى صورة");
-
-      // الصور كتتزاد بنفس الترتيب اللي اخترتي
-      data.slides.unshift(...added);
-      msg = single ? "Slide: " + title : `Slides x${added.length}`;
     }
 
-    await writeData(data, sha, "Add " + msg);
-    status("تم النشر! غادي يبان فالموقع بعد دقيقة أو اثنتين.", "ok");
+    // الحفظ داخل الطابور: كنقراو النسخة الأخيرة ونزيدو العناصر
+    await updateData(data => {
+      pending.forEach(p => data[p.key].unshift(...p.items));
+    }, "Add " + msg);
+
+    status("تم النشر بنجاح! غادي يبان فالموقع بعد دقيقة أو اثنتين.", "ok");
     $("form").reset();
-    $("date").value = new Date().toISOString().slice(0, 10);
+    $("date").value = today;
     updateFields();
+    if (MANAGE) loadManage();
   } catch (err) {
     status("خطأ: " + err.message, "err");
   } finally {
@@ -648,58 +675,131 @@ $("form").addEventListener("submit", async e => {
   }
 });
 
-// ---------- عرض المحتوى والحذف ----------
+// ---------- المحتوى الحالي: تبويبات، تحديد، حذف ----------
 const SECTIONS = [
-  { key: "articles", label: "المقالات", name: a => a.title },
+  { key: "slides",   label: "السلايد",   name: s => s.title || (s.video ? "فيديو" : "صورة سلايد") },
+  { key: "articles", label: "المقالات",  name: a => a.title },
   { key: "apps",     label: "التطبيقات", name: a => a.name },
-  { key: "jobs",     label: "فرص العمل", name: j => j.title },
-  { key: "media",    label: "الميديا",   name: m => m.title || m.src },
-  { key: "slides",   label: "السلايد",   name: s => s.title || (s.video ? "فيديو" : "صورة سلايد") }
+  { key: "jobs",     label: "الوظائف",   name: j => j.title },
+  { key: "media",    label: "الميديا",   name: m => m.title || m.src }
 ];
-const FILE_RE = /^(images|videos|downloads)\//;
 
-function renderManage(data) {
-  const box = $("manageBox");
+let MANAGE = null;           // آخر نسخة من data.json
+let ACTIVE = "slides";       // التبويب الحالي
+let SELECTED = new Set();    // فهارس العناصر المحددة فالتبويب الحالي
+
+function sectionOf(key) { return SECTIONS.find(s => s.key === key); }
+
+function renderTabs() {
+  const box = $("tabs");
   box.innerHTML = "";
   SECTIONS.forEach(sec => {
-    const h = document.createElement("h3");
-    h.textContent = sec.label;
-    box.appendChild(h);
-    const list = data[sec.key] || [];
-    if (!list.length) {
-      const p = document.createElement("p");
-      p.className = "empty";
-      p.textContent = "ما كاين والو.";
-      box.appendChild(p);
-      return;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "tab" + (sec.key === ACTIVE ? " on" : "");
+    const n = MANAGE ? (MANAGE[sec.key] || []).length : 0;
+    b.textContent = `${sec.label} (${n})`;
+    b.onclick = () => { ACTIVE = sec.key; SELECTED = new Set(); renderManage(); };
+    box.appendChild(b);
+  });
+}
+
+function renderManage() {
+  renderTabs();
+  const box = $("manageBox");
+  box.innerHTML = "";
+  if (!MANAGE) {
+    box.appendChild(Object.assign(document.createElement("p"), { className: "empty", textContent: "دوز على تحميل القائمة باش تشوف المحتوى." }));
+    return;
+  }
+  const sec = sectionOf(ACTIVE);
+  const list = MANAGE[ACTIVE] || [];
+
+  // شريط الأدوات
+  const tools = document.createElement("div");
+  tools.className = "mtools";
+
+  const allChk = document.createElement("label");
+  const allBox = document.createElement("input");
+  allBox.type = "checkbox";
+  allBox.checked = list.length > 0 && SELECTED.size === list.length;
+  allBox.onchange = () => {
+    SELECTED = allBox.checked ? new Set(list.map((_, i) => i)) : new Set();
+    renderManage();
+  };
+  allChk.append(allBox, "تحديد الكل");
+
+  const selBtn = document.createElement("button");
+  selBtn.type = "button";
+  selBtn.className = "btn-s danger";
+  selBtn.textContent = `مسح المحدد (${SELECTED.size})`;
+  selBtn.disabled = SELECTED.size === 0;
+  selBtn.onclick = () => {
+    if (!confirm(`واش متأكد من مسح ${SELECTED.size} عنصر؟`)) return;
+    const items = [...SELECTED].map(i => list[i]);
+    deleteItems(ACTIVE, items);
+  };
+
+  const allBtn = document.createElement("button");
+  allBtn.type = "button";
+  allBtn.className = "btn-s danger";
+  allBtn.textContent = "مسح الكل";
+  allBtn.disabled = list.length === 0;
+  allBtn.onclick = () => {
+    if (!confirm(`واش متأكد من مسح كاع ${sec.label} (${list.length})؟`)) return;
+    deleteItems(ACTIVE, list.slice());
+  };
+
+  tools.append(allChk, selBtn, allBtn);
+  box.appendChild(tools);
+
+  if (!list.length) {
+    box.appendChild(Object.assign(document.createElement("p"), { className: "empty", textContent: "ما كاين والو فهاد القسم." }));
+    return;
+  }
+
+  list.forEach((item, i) => {
+    const row = document.createElement("div");
+    row.className = "item";
+
+    const chk = document.createElement("input");
+    chk.type = "checkbox";
+    chk.checked = SELECTED.has(i);
+    chk.onchange = () => {
+      if (chk.checked) SELECTED.add(i); else SELECTED.delete(i);
+      renderManage();
+    };
+    row.appendChild(chk);
+
+    const thumbSrc = item.image || item.poster || (item.type === "image" ? item.src : "");
+    if (thumbSrc) {
+      const im = document.createElement("img");
+      im.src = thumbSrc;
+      im.alt = "";
+      im.className = "mthumb";
+      row.appendChild(im);
+    } else if (item.video) {
+      const ph = document.createElement("div");
+      ph.className = "mthumb";
+      ph.textContent = "▶";
+      row.appendChild(ph);
     }
-    list.forEach(item => {
-      const row = document.createElement("div");
-      row.className = "item";
-      const span = document.createElement("span");
-      span.textContent = sec.name(item) || "(بلا عنوان)";
-      const btn = document.createElement("button");
-      btn.className = "del";
-      btn.type = "button";
-      btn.textContent = "حذف";
-      btn.onclick = () => removeItem(sec.key, item);
-      const thumbSrc = item.image || item.poster || (item.type === "image" ? item.src : "");
-      if (thumbSrc) {
-        const im = document.createElement("img");
-        im.src = thumbSrc;
-        im.alt = "";
-        im.className = "mthumb";
-        row.appendChild(im);
-      } else if (item.video) {
-        const ph = document.createElement("div");
-        ph.className = "mthumb";
-        ph.textContent = "▶";
-        row.appendChild(ph);
-      }
-      row.appendChild(span);
-      row.appendChild(btn);
-      box.appendChild(row);
-    });
+
+    const span = document.createElement("span");
+    span.textContent = sec.name(item) || "(بلا عنوان)";
+    row.appendChild(span);
+
+    const del = document.createElement("button");
+    del.type = "button";
+    del.className = "del";
+    del.textContent = "حذف";
+    del.onclick = () => {
+      if (!confirm(`واش متأكد من حذف "${sec.name(item) || ""}"؟`)) return;
+      deleteItems(ACTIVE, [item]);
+    };
+    row.appendChild(del);
+
+    box.appendChild(row);
   });
 }
 
@@ -712,7 +812,9 @@ async function loadManage() {
   status("جاري التحميل...", "busy");
   try {
     const { data } = await readData();
-    renderManage(data);
+    MANAGE = data;
+    SELECTED = new Set();
+    renderManage();
     status("القائمة محدّثة.", "ok");
   } catch (err) {
     status("خطأ: " + err.message, "err");
@@ -720,34 +822,40 @@ async function loadManage() {
 }
 $("loadBtn").addEventListener("click", loadManage);
 
-async function removeItem(key, item) {
-  const label = SECTIONS.find(s => s.key === key).label;
-  const target = JSON.stringify(item);
-  const name = SECTIONS.find(s => s.key === key).name(item) || "";
-  if (!confirm(`واش متأكد من حذف "${name}" من ${label}؟`)) return;
-
-  status("جاري الحذف...", "busy");
+// حذف عنصر أو عدة عناصر: كتتحذف من data.json بعملية وحدة، وبعدها الملفات المرتبطة
+async function deleteItems(key, items) {
+  if (!items.length) return;
+  const targets = items.map(it => JSON.stringify(it));
+  status(`جاري حذف ${items.length} عنصر...`, "busy");
   try {
-    const { data, sha } = await readData();
-    const idx = data[key].findIndex(x => JSON.stringify(x) === target);
-    if (idx < 0) throw new Error("العنصر ما لقيتوش، يمكن تبدل. دير تحميل للقائمة وعاود.");
+    const { data, result } = await updateData(d => {
+      const removed = [];
+      targets.forEach(tg => {
+        const idx = d[key].findIndex(x => JSON.stringify(x) === tg);
+        if (idx >= 0) removed.push(d[key].splice(idx, 1)[0]);
+      });
+      return removed;
+    }, `Delete ${key} x${items.length}`);
 
-    const removed = data[key].splice(idx, 1)[0];
-    await writeData(data, sha, `Delete ${key}: ${name}`);
+    const paths = new Set();
+    result.forEach(r => {
+      [r.image, r.full, r.poster, r.src, r.link, r.video && r.video.src].forEach(p => {
+        if (typeof p === "string" && FILE_RE.test(p)) paths.add(p);
+      });
+    });
 
-    // حذف الملفات المرتبطة إلا ما كانتش مستعملة فبلاصة أخرى
-    const paths = [removed.image, removed.full, removed.src, removed.link, removed.video && removed.video.src]
-      .filter(p => typeof p === "string" && FILE_RE.test(p));
     const warnings = [];
     for (const p of paths) {
-      if (JSON.stringify(data).includes(p)) continue;
+      if (JSON.stringify(data).includes(p)) continue;   // مستعمل فبلاصة أخرى
       try { await deleteRepoFile(p); }
       catch (err) { warnings.push(err.message); }
     }
 
-    renderManage(data);
+    MANAGE = data;
+    SELECTED = new Set();
+    renderManage();
     status(
-      "تم الحذف. غادي يختفي من الموقع بعد دقيقة أو اثنتين." +
+      `تم حذف ${result.length} عنصر. غادي يختفي من الموقع بعد دقيقة أو اثنتين.` +
       (warnings.length ? "\n\nملاحظة:\n" + warnings.join("\n") : ""),
       warnings.length ? "err" : "ok"
     );
