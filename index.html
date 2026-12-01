@@ -275,6 +275,14 @@
         </div>
         <div class="arrow">‹</div>
       </a>
+      <a class="tool-row" href="#tools/niveau" style="--c:#2E8B57">
+        <div class="ico">🔭</div>
+        <div class="txt">
+          <h3>محاكي قراءة الميرة</h3>
+          <p>تدرّب على قراءة الميرة بالمنظار، واكتب القراءة وشوف واش صحيحة.</p>
+        </div>
+        <div class="arrow">‹</div>
+      </a>
       <a class="tool-row" href="#tools/points" style="--c:#EF9F27">
         <div class="ico">📍</div>
         <div class="txt">
@@ -321,6 +329,13 @@
     </div>
 
     <!-- نقاط المسح -->
+    <div id="tools-niveau" class="hidden">
+      <a class="back" href="#tools" data-i18n="back_tools">الأدوات</a>
+      <h2 class="title">محاكي قراءة الميرة</h2>
+      <div class="box" style="padding:0;overflow:hidden">
+        <iframe src="niveau.html" title="محاكي قراءة الميرة" style="width:100%;height:720px;border:0;display:block"></iframe>
+      </div>
+    </div>
     <div id="tools-points" class="hidden">
       <a class="back" href="#tools" data-i18n="back_tools">الأدوات</a>
       <h2 class="title" data-i18n="pts_title">نقاط المسح والمطابقة</h2>
@@ -807,6 +822,7 @@ function showPage() {
     document.getElementById("tools-list").classList.toggle("hidden", !!sub);
     document.getElementById("tools-convert").classList.toggle("hidden", sub !== "convert");
     document.getElementById("tools-points").classList.toggle("hidden", sub !== "points");
+    document.getElementById("tools-niveau").classList.toggle("hidden", sub !== "niveau");
     setTimeout(() => {
       if (convMap) convMap.invalidateSize();
       if (pMap) pMap.invalidateSize();
