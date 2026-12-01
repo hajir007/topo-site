@@ -161,6 +161,11 @@
       <textarea id="slideText" style="min-height:80px" placeholder="مثلا: خرائط دقيقة فأي وقت ومكان."></textarea>
       <label>رابط (اختياري)</label>
       <input id="slideLink" class="ltr" placeholder="https://...">
+      <label>فيديو للسلايد (اختياري، ملف من الهاتف)</label>
+      <input id="slideVideo" type="file" accept="video/*">
+      <label>ولا رابط YouTube (embed)</label>
+      <input id="slideYoutube" class="ltr" placeholder="https://www.youtube.com/embed/...">
+      <p class="hint">إلا زدتي فيديو، الصورة (إلا اخترتيها) كتبان كغلاف ديالو، والسلايد كيتزاد وحدو.</p>
     </div>
 
     <div id="genericImageWrap">
@@ -206,6 +211,17 @@ function updateFields() {
   $("genericImageWrap").classList.toggle("hidden", !(t === "app" || t === "job"));
 }
 $("type").addEventListener("change", updateFields);
+
+// تنبيه فاش الفيديو يتعدى 40 MB
+["videoFile", "slideVideo"].forEach(id => {
+  $(id).addEventListener("change", e => {
+    const f = e.target.files[0];
+    if (f && f.size > 40 * 1024 * 1024) {
+      alert("تنبيه: الفيديو حجمو " + (f.size / 1048576).toFixed(0) + " MB، والحد الأقصى 40 MB. استعمل رابط YouTube بدلو.");
+      e.target.value = "";
+    }
+  });
+});
 updateFields();
 
 // ---------- أدوات الترميز والملفات ----------
@@ -295,6 +311,7 @@ function status(msg, kind) {
   const s = $("status");
   s.textContent = msg;
   s.className = kind;
+  s.scrollIntoView({ behavior: "smooth", block: "center" });
 }
 // ---------- قص الصورة قبل الرفع ----------
 const SLOT_ASPECT = { slide: [16, 9], article: [16, 9], photo: [16, 9], job: [16, 9], app: [16, 9], "video-poster": [16, 9] };
@@ -449,6 +466,14 @@ function openCropper(img, slot, done) {
   draw();
 }
 
+// النسخة الأصلية الكاملة (تتصغر فقط إلا كانت كبيرة بزاف)
+async function uploadOriginal(file) {
+  const b64 = await compressImage(file, 2000);
+  const path = `images/full-${Date.now()}.jpg`;
+  await putFile(path, b64, "Upload original", null);
+  return path;
+}
+
 async function uploadImage(file, slot) {
   const b64 = await cropImage(file, slot);
   if (!b64) throw new Error("تم إلغاء الصورة");
@@ -554,7 +579,28 @@ $("form").addEventListener("submit", async e => {
       msg = "App: " + $("title").value.trim();
     }
 
-    if (type === "slide") {
+    if (type === "slide" && ($("slideVideo").files[0] || $("slideYoutube").value.trim())) {
+      const vFile = $("slideVideo").files[0];
+      const yt = $("slideYoutube").value.trim();
+      const title0 = $("title").value.trim();
+      const pics = Array.from($("slideFile").files || []);
+      const poster = pics.length ? await uploadImage(pics[0], "slide") : "";
+      let video;
+      if (yt) {
+        video = { type: "youtube", src: yt };
+      } else {
+        const ext = (vFile.name.split(".").pop() || "mp4").toLowerCase();
+        video = { type: "video", src: await uploadBinary(vFile, "videos", ext) };
+      }
+      data.slides.unshift({
+        title: title0,
+        text: $("slideText").value.trim(),
+        link: $("slideLink").value.trim(),
+        image: poster,
+        video
+      });
+      msg = "Slide video: " + title0;
+    } else if (type === "slide") {
       const files = Array.from($("slideFile").files || []);
       if (!files.length) throw new Error("اختار صورة واحدة أو أكثر للسلايد");
       const title = $("title").value.trim();
@@ -565,9 +611,10 @@ $("form").addEventListener("submit", async e => {
 
       for (let k = 0; k < files.length; k++) {
         status(`جاري قص ورفع الصورة ${k + 1} من ${files.length}...`, "busy");
-        let image;
+        let image, full;
         try {
           image = await uploadImage(files[k], "slide");
+          full = await uploadOriginal(files[k]);
         } catch (err) {
           // إلا ألغيتي صورة بعينها، نتجاوزوها ونكملو الباقي
           if (String(err.message).includes("إلغاء")) continue;
@@ -577,7 +624,8 @@ $("form").addEventListener("submit", async e => {
           title: single ? title : "",
           text: single ? text : "",
           link: single ? link : "",
-          image
+          image,
+          full
         });
       }
       if (!added.length) throw new Error("ما تزادت حتى صورة");
