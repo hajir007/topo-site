@@ -152,6 +152,18 @@
   .status.err { background: #FBE6E6; color: #8A2222; }
   .status.ok { background: #E4F4EA; color: #1B5E3A; }
 
+  .auto-slide { position: absolute; inset: 0; opacity: 0; transition: opacity .8s ease; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px; }
+  .auto-slide.on { opacity: 1; }
+  .auto-card { position: relative; border-radius: 14px; overflow: hidden; background: var(--blue-dark); display: block; text-decoration: none; }
+  .auto-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .auto-card .ov { position: absolute; left: 0; right: 0; bottom: 0; padding: .6rem .8rem; background: rgba(12,68,124,.82); color: #fff; font-weight: 700; }
+  .auto-card .tg { font-size: .75rem; color: var(--yellow); font-weight: 400; }
+  [id^="item-"] { scroll-margin-top: 90px; }
+  .ticker { overflow: hidden; background: var(--blue-dark); border-radius: 12px; border-bottom: 3px solid var(--yellow); }
+  .track { display: flex; gap: 2.5rem; white-space: nowrap; padding: .75rem 1rem; width: max-content; animation: tick 40s linear infinite; }
+  @keyframes tick { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  .track a { color: #fff; text-decoration: none; font-size: .95rem; }
+  .track a b { color: var(--yellow); }
   .vthumb { position: relative; height: 180px; background: var(--blue-dark); cursor: pointer; display: flex; align-items: center; justify-content: center; }
   .vthumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .play {
@@ -211,7 +223,9 @@
   <!-- الرئيسية -->
   <section class="page" id="page-home">
     <div class="slider" id="slider"></div>
+    <div class="slider" id="autoSlider"></div>
     <div class="grid" id="homeGrid"></div>
+    <div class="ticker hidden" id="ticker"><div class="track" id="tickerTrack"></div></div>
   </section>
 
   <section class="page" id="page-apps">
@@ -768,6 +782,12 @@ function showPage() {
   document.querySelectorAll("nav a").forEach(a => a.classList.toggle("active", a.dataset.link === sec));
   window.scrollTo({ top: 0, behavior: "instant" });
 
+  if (sec !== "tools" && sub) {
+    setTimeout(() => {
+      const target = document.getElementById(sub);
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 200);
+  }
   if (sec === "tools") {
     document.getElementById("tools-list").classList.toggle("hidden", !!sub);
     document.getElementById("tools-convert").classList.toggle("hidden", sub !== "convert");
@@ -868,8 +888,9 @@ function renderApps(apps) {
   const box = document.getElementById("appsList");
   box.innerHTML = "";
   if (!apps || !apps.length) return emptyMsg(box, t("no_apps"));
-  apps.forEach(a => {
+  apps.forEach((a, i) => {
     const card = el("div", "card");
+    card.id = "item-apps-" + i;
     card.style.setProperty("--c", SECTION_COLORS.apps);
     if (a.image) { const img = el("img", "cover"); img.src = a.image; img.alt = a.name; card.appendChild(img); }
     else card.appendChild(el("div", "cover-icon", "📱"));
@@ -890,8 +911,9 @@ function renderArticles(articles) {
   const box = document.getElementById("articlesList");
   box.innerHTML = "";
   if (!articles || !articles.length) return emptyMsg(box, t("no_articles"));
-  articles.forEach(a => {
+  articles.forEach((a, i) => {
     const card = el("div", "box");
+    card.id = "item-articles-" + i;
     card.style.borderInlineStart = "5px solid " + SECTION_COLORS.articles;
     if (a.image) { const img = el("img", "article-cover"); img.src = a.image; img.alt = a.title; card.appendChild(img); }
     card.appendChild(el("p", "meta", a.date || ""));
@@ -907,8 +929,9 @@ function renderJobs(jobs) {
   const box = document.getElementById("jobsList");
   box.innerHTML = "";
   if (!jobs || !jobs.length) return emptyMsg(box, t("no_jobs"));
-  jobs.forEach(j => {
+  jobs.forEach((j, i) => {
     const card = el("div", "card");
+    card.id = "item-jobs-" + i;
     card.style.setProperty("--c", SECTION_COLORS.jobs);
     if (j.image) { const img = el("img", "cover"); img.src = j.image; img.alt = j.title; card.appendChild(img); }
     const pad = el("div", "pad");
@@ -974,6 +997,90 @@ function renderMedia(items) {
   });
 }
 
+// ---------- السلايد الأوتوماتيكي: عشوائي، بزوج ----------
+let autoTimer = null;
+function renderAuto(articles, apps) {
+  const box = document.getElementById("autoSlider");
+  box.innerHTML = "";
+  clearInterval(autoTimer);
+
+  const pool = [];
+  (articles || []).forEach((a, i) => pool.push({
+    title: a.title, img: a.image, tag: t("section_articles"), sec: "articles", id: "item-articles-" + i
+  }));
+  (apps || []).forEach((a, i) => pool.push({
+    title: a.name, img: a.image, tag: t("section_apps"), sec: "apps", id: "item-apps-" + i
+  }));
+  if (!pool.length) { box.classList.add("hidden"); return; }
+  box.classList.remove("hidden");
+
+  // خلط عشوائي كل مرة تحل الصفحة
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+
+  const groups = [];
+  for (let i = 0; i < pool.length; i += 2) groups.push(pool.slice(i, i + 2));
+
+  const items = groups.map(group => {
+    const sl = el("div", "auto-slide");
+    if (group.length === 1) sl.style.gridTemplateColumns = "1fr";
+    group.forEach(it => {
+      const c = el("a", "auto-card");
+      c.href = "#" + it.sec + "/" + it.id;
+      if (it.img) {
+        const im = el("img");
+        im.src = it.img; im.alt = it.title;
+        c.appendChild(im);
+      }
+      const ov = el("div", "ov");
+      ov.appendChild(el("div", "tg", it.tag));
+      ov.appendChild(el("div", "", it.title));
+      c.appendChild(ov);
+      sl.appendChild(c);
+    });
+    box.appendChild(sl);
+    return sl;
+  });
+
+  let cur = 0;
+  items[0].classList.add("on");
+  if (items.length > 1) {
+    autoTimer = setInterval(() => {
+      items[cur].classList.remove("on");
+      cur = (cur + 1) % items.length;
+      items[cur].classList.add("on");
+    }, 6000);
+  }
+}
+
+// ---------- شريط الأخبار: طلبات التوظيف فقط ----------
+function renderTicker(jobs) {
+  const box = document.getElementById("ticker");
+  const track = document.getElementById("tickerTrack");
+  track.innerHTML = "";
+  if (!jobs || !jobs.length) { box.classList.add("hidden"); return; }
+  box.classList.remove("hidden");
+
+  const makeItem = (j, i) => {
+    const a = document.createElement("a");
+    a.href = "#jobs/item-jobs-" + i;
+    const b = document.createElement("b");
+    b.textContent = j.title || "";
+    a.appendChild(b);
+    const rest = [j.company, j.location].filter(Boolean).join(" — ");
+    if (rest) a.appendChild(document.createTextNode("  —  " + rest));
+    return a;
+  };
+
+  // نكرر المحتوى عدة مرات باش الحركة تكون مستمرة بلا فراغ
+  for (let pass = 0; pass < 4; pass++) {
+    jobs.forEach((j, i) => track.appendChild(makeItem(j, i)));
+  }
+  track.style.animationDuration = Math.max(20, jobs.length * 10) + "s";
+}
+
 function renderSliderAndCards() {
   const d = DATA || {};
   renderSlider(d.slides || []);
@@ -982,6 +1089,8 @@ function renderSliderAndCards() {
   renderArticles(d.articles || []);
   renderJobs(d.jobs || []);
   renderMedia(d.media || []);
+  renderAuto(d.articles || [], d.apps || []);
+  renderTicker(d.jobs || []);
 }
 
 fetch("data.json", { cache: "no-store" })
